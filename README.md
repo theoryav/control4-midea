@@ -36,7 +36,7 @@ Confirmed working on real hardware.
 | KJR-120W/MBF | Wired wall controller | | same | Follow Me changes made at the wall controller are shown in Control4 | A wired wall controller may switch Follow Me back on. |
 | US-SK107 | Wi-Fi module in the indoor unit | | same | Local V3 sessions | |
 
-Control4 OS tested: 4.2.1
+Control4 controller tested: CORE 3 running OS 4.2.1
 
 ## Untested or partly tested
 
