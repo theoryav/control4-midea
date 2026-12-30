@@ -1,0 +1,755 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. Includes Midea protocol code ported from msmart-ng and midea-local (MIT licence).</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Midea Bridge Agent</name>
+	<model>Midea Bridge Agent</model>
+	<created>10/21/2026 12:00</created>
+	<modified>12/30/2026 12:00</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.2.0</minimum_os_version>
+	<agent>true</agent>
+	<combo>true</combo>
+	<proxies>
+		<proxy>midea_bridge_agent</proxy>
+	</proxies>
+	<capabilities/>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Zone Offline</name>
+			<description>A Midea zone stopped responding</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Filter Reminder</name>
+			<description>Weekly reminder time reached and at least one filter needs cleaning</description>
+		</event>
+	</events>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Scan Network for Midea Units</name>
+				<command>SCAN_NETWORK</command>
+			</action>
+			<action>
+				<name>Test Cloud Login</name>
+				<command>TEST_CLOUD_LOGIN</command>
+			</action>
+			<action>
+				<name>Reconnect All Zones</name>
+				<command>RECONNECT_ALL</command>
+			</action>
+			<action>
+				<name>Reset Cached Tokens (re-fetch from cloud)</name>
+				<command>RESET_TOKENS</command>
+			</action>
+			<action>
+				<name>Refresh Cloud Device List</name>
+				<command>REFRESH_CLOUD_DEVICES</command>
+			</action>
+			<action>
+				<name>Find Offline Units on Network</name>
+				<command>RELOCATE_OFFLINE</command>
+			</action>
+			<action>
+				<name>Clear All Zones and Rediscover</name>
+				<command>CLEAR_ZONES</command>
+			</action>
+			<action>
+				<name>Print Zone Report (Lua output)</name>
+				<command>DUMP_ZONES</command>
+			</action>
+			<action>
+				<name>Print Sleep Curves from Midea Cloud (Lua output)</name>
+				<command>PROBE_SLEEP_CURVES</command>
+			</action>
+			<action>
+				<name>Test Filter Reminder Now</name>
+				<command>TEST_FILTER_REMINDER</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<properties>
+			<property>
+				<name>Header 1</name>
+				<type>LABEL</type>
+				<default>Driver</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Driver Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Crypto Self-Test</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Header 2</name>
+				<type>LABEL</type>
+				<default>Midea Cloud (only used to fetch each head's V3 token)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cloud Account</name>
+				<type>LIST</type>
+				<items>
+					<item>Built-in shared account</item>
+					<item>My MSmartHome account</item>
+					<item>My NetHome Plus account</item>
+				</items>
+				<default>My MSmartHome account</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cloud Region</name>
+				<type>LIST</type>
+				<items>
+					<item>US</item>
+					<item>DE</item>
+					<item>KR</item>
+				</items>
+				<default>US</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cloud Email</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cloud Password</name>
+				<type>STRING</type>
+				<password>true</password>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Time Zone</name>
+				<type>STRING</type>
+				<default>America/New_York</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cloud Status</name>
+				<type>STRING</type>
+				<default>Not logged in</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Cloud Devices</name>
+				<type>STRING</type>
+				<default>Log in to list devices</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 3</name>
+				<type>LABEL</type>
+				<default>Zones (only zones in use plus one empty zone are shown)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 1</name>
+				<type>LABEL</type>
+				<default>Zone 1</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 1: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 1: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 1: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 2</name>
+				<type>LABEL</type>
+				<default>Zone 2</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 2: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 2: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 2: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 3</name>
+				<type>LABEL</type>
+				<default>Zone 3</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 3: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 3: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 3: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 4</name>
+				<type>LABEL</type>
+				<default>Zone 4</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 4: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 4: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 4: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 5</name>
+				<type>LABEL</type>
+				<default>Zone 5</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 5: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 5: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 5: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 6</name>
+				<type>LABEL</type>
+				<default>Zone 6</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 6: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 6: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 6: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 7</name>
+				<type>LABEL</type>
+				<default>Zone 7</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 7: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 7: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 7: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 8</name>
+				<type>LABEL</type>
+				<default>Zone 8</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 8: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 8: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 8: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 9</name>
+				<type>LABEL</type>
+				<default>Zone 9</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 9: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 9: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 9: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 10</name>
+				<type>LABEL</type>
+				<default>Zone 10</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 10: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 10: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 10: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 11</name>
+				<type>LABEL</type>
+				<default>Zone 11</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 11: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 11: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 11: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 12</name>
+				<type>LABEL</type>
+				<default>Zone 12</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 12: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 12: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 12: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 13</name>
+				<type>LABEL</type>
+				<default>Zone 13</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 13: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 13: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 13: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 14</name>
+				<type>LABEL</type>
+				<default>Zone 14</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 14: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 14: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 14: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 15</name>
+				<type>LABEL</type>
+				<default>Zone 15</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 15: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 15: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 15: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 16</name>
+				<type>LABEL</type>
+				<default>Zone 16</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 16: Status</name>
+				<type>STRING</type>
+				<default>Not configured</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Zone 16: IP Address</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Zone 16: Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Linked Thermostats</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 4</name>
+				<type>LABEL</type>
+				<default>Behaviour</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Auto-Relocate Units</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Poll Interval (seconds)</name>
+				<type>RANGED_INTEGER</type>
+				<default>30</default>
+				<readonly>false</readonly>
+				<minimum>10</minimum>
+				<maximum>600</maximum>
+			</property>
+			<property>
+				<name>Header 6</name>
+				<type>LABEL</type>
+				<default>Filter Reminder</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Filter Reminder Day</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>Every day</item>
+					<item>Sunday</item>
+					<item>Monday</item>
+					<item>Tuesday</item>
+					<item>Wednesday</item>
+					<item>Thursday</item>
+					<item>Friday</item>
+					<item>Saturday</item>
+				</items>
+				<default>Off</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Filter Reminder Time</name>
+				<type>LIST</type>
+				<items>
+					<item>12:00 AM</item>
+					<item>12:30 AM</item>
+					<item>1:00 AM</item>
+					<item>1:30 AM</item>
+					<item>2:00 AM</item>
+					<item>2:30 AM</item>
+					<item>3:00 AM</item>
+					<item>3:30 AM</item>
+					<item>4:00 AM</item>
+					<item>4:30 AM</item>
+					<item>5:00 AM</item>
+					<item>5:30 AM</item>
+					<item>6:00 AM</item>
+					<item>6:30 AM</item>
+					<item>7:00 AM</item>
+					<item>7:30 AM</item>
+					<item>8:00 AM</item>
+					<item>8:30 AM</item>
+					<item>9:00 AM</item>
+					<item>9:30 AM</item>
+					<item>10:00 AM</item>
+					<item>10:30 AM</item>
+					<item>11:00 AM</item>
+					<item>11:30 AM</item>
+					<item>12:00 PM</item>
+					<item>12:30 PM</item>
+					<item>1:00 PM</item>
+					<item>1:30 PM</item>
+					<item>2:00 PM</item>
+					<item>2:30 PM</item>
+					<item>3:00 PM</item>
+					<item>3:30 PM</item>
+					<item>4:00 PM</item>
+					<item>4:30 PM</item>
+					<item>5:00 PM</item>
+					<item>5:30 PM</item>
+					<item>6:00 PM</item>
+					<item>6:30 PM</item>
+					<item>7:00 PM</item>
+					<item>7:30 PM</item>
+					<item>8:00 PM</item>
+					<item>8:30 PM</item>
+					<item>9:00 PM</item>
+					<item>9:30 PM</item>
+					<item>10:00 PM</item>
+					<item>10:30 PM</item>
+					<item>11:00 PM</item>
+					<item>11:30 PM</item>
+				</items>
+				<default>2:00 PM</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Filters Needing Cleaning</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 5</name>
+				<type>LABEL</type>
+				<default>Discovery</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Discovered Devices</name>
+				<type>STRING</type>
+				<default>Run the Scan Network action</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Discovery Log</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Zone Report</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>

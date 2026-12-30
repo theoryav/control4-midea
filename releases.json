@@ -1,0 +1,25 @@
+{
+  "family": "midea",
+  "releases": [
+    {
+      "version": "2026.12.30.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "First public release: local control of Midea V3 heat pumps, filter life and reset, Follow Me, Smart Sleep with schedule and keypad button, updates from GitHub.",
+      "files": {
+        "midea_bridge_agent.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2026.12.30.1/midea_bridge_agent.c4z",
+          "sha256": "5ca19b1f52134d087a349700b1c3b06875dfdd9c764971fbb69ca23cdd6609c8"
+        },
+        "midea_thermostat.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2026.12.30.1/midea_thermostat.c4z",
+          "sha256": "b7dda08d38e071ab139abe2041aa3d9d02b46e4afabe28cd3667f9ad7b971dd7"
+        }
+      }
+    }
+  ]
+}

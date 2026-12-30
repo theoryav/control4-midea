@@ -1,0 +1,804 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Midea Thermostat</name>
+	<model>Midea Heat Pump Zone</model>
+	<created>10/22/2026 12:00</created>
+	<modified>12/30/2026 12:00</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.2.0</minimum_os_version>
+	<proxies>
+		<proxy proxybindingid="5001" primary="True" name="Midea Thermostat">thermostatV2</proxy>
+	</proxies>
+	<capabilities>
+		<has_temperature>True</has_temperature>
+		<can_heat>True</can_heat>
+		<can_cool>True</can_cool>
+		<can_auto>True</can_auto>
+		<can_do_auto>True</can_do_auto>
+		<has_single_setpoint>True</has_single_setpoint>
+		<can_change_scale>True</can_change_scale>
+		<has_connection_status>True</has_connection_status>
+		<has_humidity>False</has_humidity>
+		<has_extras>True</has_extras>
+		<has_vacation_mode>False</has_vacation_mode>
+		<has_remote_sensor>False</has_remote_sensor>
+		<can_preset>False</can_preset>
+		<can_preset_schedule>False</can_preset_schedule>
+		<can_inc_dec_setpoints>False</can_inc_dec_setpoints>
+		<can_calibrate>False</can_calibrate>
+		<current_temperature_min_c>-20</current_temperature_min_c>
+		<current_temperature_max_c>50</current_temperature_max_c>
+		<current_temperature_min_f>-4</current_temperature_min_f>
+		<current_temperature_max_f>122</current_temperature_max_f>
+		<current_temperature_resolution_c>0.1</current_temperature_resolution_c>
+		<current_temperature_resolution_f>1</current_temperature_resolution_f>
+		<setpoint_resolution_c>0.5</setpoint_resolution_c>
+		<setpoint_resolution_f>1</setpoint_resolution_f>
+		<setpoint_single_resolution_c>0.5</setpoint_single_resolution_c>
+		<setpoint_single_resolution_f>1</setpoint_single_resolution_f>
+		<setpoint_single_min_c>16</setpoint_single_min_c>
+		<setpoint_single_max_c>30</setpoint_single_max_c>
+		<setpoint_single_min_f>61</setpoint_single_min_f>
+		<setpoint_single_max_f>86</setpoint_single_max_f>
+		<setpoint_heat_min_c>16</setpoint_heat_min_c>
+		<setpoint_heat_max_c>30</setpoint_heat_max_c>
+		<setpoint_heat_min_f>61</setpoint_heat_min_f>
+		<setpoint_heat_max_f>86</setpoint_heat_max_f>
+		<setpoint_cool_min_c>16</setpoint_cool_min_c>
+		<setpoint_cool_max_c>30</setpoint_cool_max_c>
+		<setpoint_cool_min_f>61</setpoint_cool_min_f>
+		<setpoint_cool_max_f>86</setpoint_cool_max_f>
+		<hvac_modes>Off,Heat,Cool,Auto,Dry,Fan</hvac_modes>
+		<hvac_states>Off,Heat,Cool,Dry,Fan</hvac_states>
+		<fan_modes>Auto,Low,Medium,High</fan_modes>
+		<fan_states>Off,On</fan_states>
+		<hold_modes>Off,2 Hours,Hold Until,Permanent</hold_modes>
+	</capabilities>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Zone Online</name>
+			<description>Unit is responding</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Zone Offline</name>
+			<description>Unit stopped responding</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Filter Alert</name>
+			<description>Unit reports filter needs cleaning</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Unit Error</name>
+			<description>Unit reported an error code</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Filter Alert Cleared</name>
+			<description>Filter notice was reset at the unit or in the app</description>
+		</event>
+		<event>
+			<id>6</id>
+			<name>Smart Sleep Started</name>
+			<description>The Smart Sleep schedule started the Midea sleep curve</description>
+		</event>
+		<event>
+			<id>7</id>
+			<name>Smart Sleep Skipped</name>
+			<description>The Smart Sleep schedule could not start the curve (unit off, offline, or not in Heat or Cool)</description>
+		</event>
+	</events>
+	<connections>
+		<connection proxybindingid="5001">
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>Thermostat</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<hidden>True</hidden>
+			<classes>
+				<class>
+					<classname>THERMOSTAT</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>7000</id>
+			<facing>6</facing>
+			<connectionname>Selection</connectionname>
+			<type>7</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<hidden>True</hidden>
+			<classes>
+				<class>
+					<autobind>True</autobind>
+					<classname>TEMPERATURE</classname>
+				</class>
+				<class>
+					<autobind>True</autobind>
+					<classname>TEMPERATURE_CONTROL</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>300</id>
+			<facing>6</facing>
+			<connectionname>Smart Sleep Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<composer_categories>
+		<category>Comfort</category>
+	</composer_categories>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Refresh Unit List</name>
+				<command>REFRESH_UNIT_LIST</command>
+			</action>
+			<action>
+				<name>Follow Me On (use wall controller sensor)</name>
+				<command>FOLLOW_ME_ON</command>
+			</action>
+			<action>
+				<name>Follow Me Off (use unit return-air sensor)</name>
+				<command>FOLLOW_ME_OFF</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<commands>
+			<command>
+				<name>SET_MODE</name>
+				<description>Set NAME mode to PARAM1</description>
+				<params>
+					<param>
+						<name>Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Off</item>
+							<item>Heat</item>
+							<item>Cool</item>
+							<item>Auto</item>
+							<item>Dry</item>
+							<item>Fan</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_SETPOINT</name>
+				<description>Set NAME setpoint to PARAM1</description>
+				<params>
+					<param>
+						<name>Setpoint</name>
+						<type>RANGED_FLOAT</type>
+						<minimum>16</minimum>
+						<maximum>86</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_FAN</name>
+				<description>Set NAME fan to PARAM1</description>
+				<params>
+					<param>
+						<name>Fan Speed</name>
+						<type>LIST</type>
+						<items>
+							<item>Auto</item>
+							<item>Low</item>
+							<item>Medium</item>
+							<item>High</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_SLEEP_CURVE</name>
+				<description>Turn NAME Midea sleep curve PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>TOGGLE_SLEEP_CURVE</name>
+				<description>Toggle NAME Midea sleep curve</description>
+			</command>
+			<command>
+				<name>SET_SLEEP_SCHEDULE</name>
+				<description>Turn NAME Smart Sleep schedule PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_FOLLOW_ME</name>
+				<description>Turn NAME Follow Me PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_ECO</name>
+				<description>Turn NAME Eco PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_SLEEP</name>
+				<description>Turn NAME Smart Sleep PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_TURBO</name>
+				<description>Turn NAME Turbo PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>SET_SWING</name>
+				<description>Set NAME swing to PARAM1</description>
+				<params>
+					<param>
+						<name>Swing</name>
+						<type>LIST</type>
+						<items>
+							<item>Off</item>
+							<item>Vertical</item>
+							<item>Horizontal</item>
+							<item>Both</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>TURN_ON</name>
+				<description>Turn NAME on (last mode)</description>
+			</command>
+			<command>
+				<name>TURN_OFF</name>
+				<description>Turn NAME off</description>
+			</command>
+			<command>
+				<name>REFRESH</name>
+				<description>Refresh NAME now</description>
+			</command>
+			<command>
+				<name>RESET_FILTER</name>
+				<description>Reset NAME filter reminder</description>
+			</command>
+			<command>
+				<name>SET_HOLD</name>
+				<description>Set NAME hold to PARAM1</description>
+				<params>
+					<param>
+						<name>Hold</name>
+						<type>LIST</type>
+						<items>
+							<item>Off</item>
+							<item>2 Hours</item>
+							<item>Permanent</item>
+						</items>
+					</param>
+				</params>
+			</command>
+		</commands>
+		<properties>
+			<property>
+				<name>Header 1</name>
+				<type>LABEL</type>
+				<default>Driver</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Driver Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Header 2</name>
+				<type>LABEL</type>
+				<default>Zone</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Midea Unit</name>
+				<type>DYNAMIC_LIST</type>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Bridge</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Status</name>
+				<type>STRING</type>
+				<default>Pick a unit in the Midea Unit property</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 3</name>
+				<type>LABEL</type>
+				<default>Current State</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>HVAC Mode</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Setpoint</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room Temperature Source</name>
+				<type>LIST</type>
+				<items>
+					<item>Unit reported temperature</item>
+					<item>Return air sensor (T1)</item>
+				</items>
+				<default>Unit reported temperature</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Indoor Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Reported Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Return Air Temperature (T1)</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Indoor Humidity</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Show Unit Outdoor Temperature</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Outdoor Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Fan Speed</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Swing</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Eco</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Midea Sleep Curve</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Smart Sleep Schedule</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Smart Sleep Start Time</name>
+				<type>LIST</type>
+				<items>
+					<item>5:00 PM</item>
+					<item>5:30 PM</item>
+					<item>6:00 PM</item>
+					<item>6:30 PM</item>
+					<item>7:00 PM</item>
+					<item>7:30 PM</item>
+					<item>8:00 PM</item>
+					<item>8:30 PM</item>
+					<item>9:00 PM</item>
+					<item>9:30 PM</item>
+					<item>10:00 PM</item>
+					<item>10:30 PM</item>
+					<item>11:00 PM</item>
+					<item>11:30 PM</item>
+					<item>12:00 AM</item>
+					<item>12:30 AM</item>
+					<item>1:00 AM</item>
+					<item>1:30 AM</item>
+					<item>2:00 AM</item>
+				</items>
+				<default>9:30 PM</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Smart Sleep Nights</name>
+				<type>LIST</type>
+				<items>
+					<item>Every night</item>
+					<item>Sunday to Thursday nights</item>
+					<item>Friday and Saturday nights</item>
+				</items>
+				<default>Every night</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Last Smart Sleep Schedule</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Follow Me</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Turbo</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Sleep</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Filter Alert</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Error Code</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 4</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Last Proxy Command</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 5</name>
+				<type>LABEL</type>
+				<default>Unit Beep</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Beep on Commands</name>
+				<type>LIST</type>
+				<items>
+					<item>Never</item>
+					<item>Daytime only</item>
+					<item>Always</item>
+				</items>
+				<default>Never</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Daytime Starts</name>
+				<type>LIST</type>
+				<items>
+					<item>12:00 AM</item>
+					<item>1:00 AM</item>
+					<item>2:00 AM</item>
+					<item>3:00 AM</item>
+					<item>4:00 AM</item>
+					<item>5:00 AM</item>
+					<item>6:00 AM</item>
+					<item>7:00 AM</item>
+					<item>8:00 AM</item>
+					<item>9:00 AM</item>
+					<item>10:00 AM</item>
+					<item>11:00 AM</item>
+					<item>12:00 PM</item>
+					<item>1:00 PM</item>
+					<item>2:00 PM</item>
+					<item>3:00 PM</item>
+					<item>4:00 PM</item>
+					<item>5:00 PM</item>
+					<item>6:00 PM</item>
+					<item>7:00 PM</item>
+					<item>8:00 PM</item>
+					<item>9:00 PM</item>
+					<item>10:00 PM</item>
+					<item>11:00 PM</item>
+				</items>
+				<default>8:00 AM</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Daytime Ends</name>
+				<type>LIST</type>
+				<items>
+					<item>12:00 AM</item>
+					<item>1:00 AM</item>
+					<item>2:00 AM</item>
+					<item>3:00 AM</item>
+					<item>4:00 AM</item>
+					<item>5:00 AM</item>
+					<item>6:00 AM</item>
+					<item>7:00 AM</item>
+					<item>8:00 AM</item>
+					<item>9:00 AM</item>
+					<item>10:00 AM</item>
+					<item>11:00 AM</item>
+					<item>12:00 PM</item>
+					<item>1:00 PM</item>
+					<item>2:00 PM</item>
+					<item>3:00 PM</item>
+					<item>4:00 PM</item>
+					<item>5:00 PM</item>
+					<item>6:00 PM</item>
+					<item>7:00 PM</item>
+					<item>8:00 PM</item>
+					<item>9:00 PM</item>
+					<item>10:00 PM</item>
+					<item>11:00 PM</item>
+				</items>
+				<default>9:00 PM</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Header 6</name>
+				<type>LABEL</type>
+				<default>Filter</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Filter Reminder Source</name>
+				<type>LIST</type>
+				<items>
+					<item>Midea cloud (same as SmartHome app)</item>
+					<item>Control4 runtime count</item>
+				</items>
+				<default>Midea cloud (same as SmartHome app)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Midea Filter Life</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Cleaning on Record</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Filter Runtime Limit (hours)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>5000</maximum>
+				<default>250</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Filter Runtime (hours)</name>
+				<type>STRING</type>
+				<default>0</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Last Filter Reset</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header 7</name>
+				<type>LABEL</type>
+				<default>Hold</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Hold</name>
+				<type>STRING</type>
+				<default>Off</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Hold Params</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>
