@@ -1,0 +1,148 @@
+summary: |
+  <p>One instance per Midea indoor head. Requires the <b>Midea Bridge Agent</b>.</p>
+setup: |
+  <ol><li>Add the driver to the room the head serves.</li>
+  <li>Make sure the <b>Midea Bridge Agent</b> is installed under Agents. Then pick the unit in the <i>Midea Unit</i> dropdown. The agent fills it with each configured zone's name and IP, for example &quot;Zone 1 - Living Room (192.168.1.50)&quot;, and marks units already used by another thermostat with &quot;- linked&quot;. If the list is empty, run the <i>Refresh Unit List</i> action. The <i>Bridge</i> property confirms the agent was found.</li>
+  <li>The <i>Status</i> property should show <b>Connected</b>, and the thermostat appears under Comfort.</li></ol>
+sections:
+- heading: How it works
+  html: |
+    <ul>
+    <li>Modes: Off, Heat, Cool, Auto, Dry, Fan. Off powers the head down, and choosing any other mode powers it on.</li>
+    <li>Single setpoint, 16&ndash;30&nbsp;&deg;C (61&ndash;86&nbsp;&deg;F). Midea works in 0.5&nbsp;&deg;C steps, and every whole &deg;F maps exactly.</li>
+    <li>Room temperature: <i>Room Temperature Source</i> picks what Control4 shows: <b>Unit reported temperature</b> (the room temperature in the unit&#39;s status) or <b>Return air sensor (T1)</b> (the head&#39;s own sensor). Both are shown in <i>Reported Temperature</i> and <i>Return Air Temperature (T1)</i>; compare them with the wall controller to see which matches it. This only changes what Control4 displays. Which sensor the unit regulates on is set by Follow Me on the unit.</li>
+    <li>Humidity: if the head has a humidity sensor, the thermostat turns on Control4&#39;s humidity display automatically and shows it in <i>Indoor Humidity</i> and the HUMIDITY variable. Heads without a sensor show &quot;Not available from this unit&quot;.</li>
+    <li>Outdoor temperature: with <i>Show Unit Outdoor Temperature</i> = Yes (default), Navigator shows the unit&#39;s own outdoor reading instead of Control4&#39;s weather service. The sensor is on the outdoor unit, so sun or defrost cycles can affect it; set No to go back to the weather service.</li>
+    <li>Holds: Off, 2 Hours, Hold Until, Permanent. Midea units have no schedule, so a hold remembers the settings from before your change (power, mode, setpoint, fan) and puts them back when the hold ends: after 2 hours, at the chosen Hold Until time, or when you choose Off. Permanent keeps your change until Off. Changes made during a hold keep the original settings to return to. A hold survives a controller restart. The <i>Hold</i> property shows the current hold and when it ends; <i>Last Hold Params</i> records what Navigator sent for Hold Until.</li>
+    <li>Fan: Auto, Low, Medium, High. If another remote sets an in-between speed, it is shown as the nearest of these.</li>
+    <li>Sleep (unit&#39;s own sleep mode): on/off by the Set Sleep programming command. It needs the unit running in Heat, Cool or Auto.</li>
+    <li>Smart Sleep (the Midea app&#39;s sleep curve, run from the Midea cloud through the agent): <b>Smart Sleep now</b> in Extras, the Set/Toggle Midea Sleep Curve commands, or a keypad button start the curve right away for its saved length (like the app&#39;s quick start) or stop it. The curve runs only in Heat or Cool; a start in another mode is refused. Stopping works in any mode.</li>
+    <li>Smart Sleep schedule: in Extras (<i>Smart Sleep schedule</i> section) or the <i>Smart Sleep Schedule</i>, <i>Start Time</i> and <i>Nights</i> properties. At the start time the driver starts the curve for its saved length. A start after midnight counts as the evening before. If the unit is off, offline, or not in Heat or Cool at that time, that night is skipped (the driver never changes the mode) and the <b>Smart Sleep Skipped</b> event fires; <i>Last Smart Sleep Schedule</i> shows what happened. Unticking Smart Sleep now stops tonight&#39;s curve and keeps the schedule. This schedule is kept by the driver, not in the Midea app.</li>
+    <li>Keypad button: bind a keypad button to the <b>Smart Sleep Button</b> connection. A press toggles Smart Sleep; the LED follows the real curve state, including changes made in the Midea app (read every 5 minutes) and starts that are refused.</li>
+    <li>Filter notice: shown in Navigator under the thermostat&#39;s <b>Extras</b> (&quot;Filter: OK&quot; or &quot;Filter: Cleaning needed&quot;), in the <i>Filter Alert</i> property, the FILTER_ALERT variable and the Filter Alert / Filter Alert Cleared events. <i>Filter Reminder Source</i> chooses the reminder: <b>Midea cloud (same as SmartHome app)</b> (default; needs the agent&#39;s Cloud Account = My MSmartHome account) uses Midea&#39;s filter-life hours, shown in <i>Midea Filter Life</i>, with the latest cleaning from Midea&#39;s maintenance history in <i>Last Cleaning on Record</i> (and the LAST_CLEANING variable); <b>Control4 runtime count</b> uses the thermostat&#39;s own count. The unit&#39;s own clean/replace flags always count. If the cloud data isn&#39;t available, the runtime count is used. Runtime count details: the thermostat counts the hours the unit is on and alerts at <i>Filter Runtime Limit (hours)</i> (default 250; 0 turns runtime alerts off). Type a number into <i>Filter Runtime (hours)</i> to match the SmartHome app. Midea&#39;s app keeps its own hour counter that isn&#39;t available on the local network, so the two only agree if you reset or set both at the same time.</li>
+    <li>Extras shows filter hours used, e.g. &quot;Filter: 120 h&quot;; once the interval is used up it shows &quot;Filter: 250&gt; h&quot;. The <b>Filter Alert</b> event fires when cleaning is needed (from the unit, the Midea cloud or the runtime count) and <b>Filter Alert Cleared</b> after a reset; each thermostat also tells the agent, which drives the weekly Filter Reminder.</li>
+    <li>Filter reset: the <b>Reset</b> button in Extras (Filter section), or the Reset Filter programming command. It zeroes the runtime count, sends the unit&#39;s reset and, with the Midea cloud source, resets the filter life in Midea&#39;s cloud too (the SmartHome app then shows it reset). <i>Last Filter Reset</i> shows the result. <i>Last Filter Reset</i> records when it was done.</li>
+    <li>Beep: <i>Beep on Commands</i> is set per unit: Never, Always, or Daytime only between <i>Daytime Starts</i> and <i>Daytime Ends</i> (controller local time; the window may cross midnight).</li>
+    <li>Midea doesn't report whether the compressor is running. The HVAC state shown follows the mode; in Auto it compares room temperature to the setpoint.</li>
+    <li>The scale follows the Control4 project and is remembered.</li>
+    </ul>
+properties:
+  Driver Version: Version installed now (the same as Current Version).
+  Midea Unit: Indoor unit this thermostat controls, filled in by the agent as zone, name and IP. Units already used by another thermostat are marked linked. Empty? Run <b>Refresh Unit List</b>.
+  Bridge: The Midea Bridge Agent this driver found, or a note to add one.
+  Status: Connected, or what is wrong. Other messages come from the agent's Zone Status.
+  Device ID: Midea id of the chosen unit.
+  HVAC Mode: Off, Heat, Cool, Auto, Dry or Fan.
+  Setpoint: Current setpoint.
+  Room Temperature Source: 'What Control4 shows as room temperature: the unit''s reported temperature or its return air sensor (T1). Display only; Follow Me sets what the unit regulates on.'
+  Indoor Temperature: Room temperature shown in Control4 (from Room Temperature Source).
+  Reported Temperature: Room temperature in the unit's status.
+  Return Air Temperature (T1): Temperature at the unit's own return air sensor.
+  Indoor Humidity: Humidity, or Not available from this unit.
+  Show Unit Outdoor Temperature: Yes shows the outdoor unit's own reading on Navigators instead of Control4's weather service. Sun and defrost cycles can affect it.
+  Outdoor Temperature: Outdoor unit's temperature reading.
+  Fan Speed: Auto, Low, Medium or High. An in-between speed set by another remote shows as the nearest.
+  Swing: Off, Vertical, Horizontal or Both.
+  Eco: On or Off.
+  Midea Sleep Curve: Whether the Midea app's sleep curve is running, and until when.
+  Smart Sleep Schedule: On starts the sleep curve at Smart Sleep Start Time on the chosen nights. See <b>How it works</b>.
+  Smart Sleep Start Time: Time the scheduled sleep curve starts. A start after midnight counts as the evening before.
+  Smart Sleep Nights: Nights the schedule runs.
+  Last Smart Sleep Schedule: 'What the schedule did last time: started, or skipped and why.'
+  Follow Me: 'On: the unit regulates on the wall controller''s sensor. Off: on its own return air sensor.'
+  Turbo: On or Off.
+  Sleep: The unit's own sleep mode, On or Off.
+  Filter Alert: OK or Cleaning needed.
+  Error Code: Error code the unit reports, or 0.
+  Last Proxy Command: Last command from the thermostat proxy. For troubleshooting.
+  Beep on Commands: 'Whether the unit beeps when it gets a command: never, always, or only between Daytime Starts and Daytime Ends.'
+  Daytime Starts: Start of the daytime beep window (controller time).
+  Daytime Ends: End of the daytime beep window. The window may cross midnight.
+  Filter Reminder Source: 'Where the filter reminder comes from: the Midea cloud''s filter life (as in the SmartHome app; needs your own MSmartHome account on the agent) or this driver''s runtime count. The unit''s own flags always count.'
+  Midea Filter Life: Filter life hours from the Midea cloud.
+  Last Cleaning on Record: Latest cleaning in Midea's maintenance history.
+  Filter Runtime Limit (hours): Runtime count alerts at this many hours. 0 turns runtime alerts off.
+  Filter Runtime (hours): Hours the unit has run since the last filter reset. Type a number to match the SmartHome app.
+  Last Filter Reset: When the filter was last reset, and the result.
+  Hold: Current hold and when it ends, or Off.
+  Last Hold Params: What the thermostat sent for its last Hold Until. For troubleshooting.
+actions:
+  Refresh Unit List: Asks the agent for its zones again to fill Midea Unit.
+  Follow Me On (use wall controller sensor): Turns Follow Me on.
+  Follow Me Off (use unit return-air sensor): Turns Follow Me off.
+commands:
+  SET_MODE: Sets the mode. Off powers the unit down; any other mode powers it on.
+  SET_SETPOINT: Sets the setpoint, in the project's scale.
+  SET_FAN: Sets the fan speed.
+  SET_SLEEP_CURVE: Starts the Midea app's sleep curve for its saved length, or stops it. Starts only in Heat or Cool.
+  TOGGLE_SLEEP_CURVE: Starts or stops the sleep curve.
+  SET_SLEEP_SCHEDULE: Turns the Smart Sleep schedule on or off.
+  SET_FOLLOW_ME: Turns Follow Me on or off.
+  SET_ECO: Turns Eco on or off.
+  SET_SLEEP: Turns the unit's own sleep mode on or off. Needs the unit running in Heat, Cool or Auto.
+  SET_TURBO: Turns Turbo on or off.
+  SET_SWING: Sets the louver swing.
+  TURN_ON: Turns the unit on in its last mode.
+  TURN_OFF: Turns the unit off.
+  REFRESH: Reads the unit now.
+  RESET_FILTER: 'Resets the filter reminder: zeroes the runtime count, sends the unit''s reset and, with the Midea cloud source, resets the filter life in the cloud too.'
+  SET_HOLD: Sets a hold. When it ends, the settings from before it come back.
+events:
+  Zone Online: The unit starts answering.
+  Zone Offline: The unit stops answering.
+  Filter Alert: The filter needs cleaning (from the unit, the Midea cloud or the runtime count).
+  Unit Error: The unit reports a new error code.
+  Filter Alert Cleared: The filter reminder is reset.
+  Smart Sleep Started: The schedule starts the sleep curve.
+  Smart Sleep Skipped: The schedule skips a night because the unit is off, offline, or not in Heat or Cool.
+variables:
+  ONLINE: True while the unit answers.
+  POWER: True while the unit is on.
+  ECO: True while Eco is on.
+  FOLLOW_ME: True while Follow Me is on.
+  HUMIDITY: Humidity in percent, or empty without a sensor.
+  LAST_CLEANING: Latest cleaning in Midea's maintenance history.
+  SLEEP: True while the unit's sleep mode is on.
+  SLEEP_CURVE: True while the sleep curve runs.
+  SLEEP_SCHEDULE: True while the Smart Sleep schedule is on.
+  FILTER_ALERT: True while the filter needs cleaning.
+  HVAC_MODE: Off, Heat, Cool, Auto, Dry or Fan.
+  SETPOINT: Setpoint in the project's scale.
+  INDOOR_TEMP: Room temperature in the project's scale.
+  OUTDOOR_TEMP: Outdoor temperature in the project's scale.
+connections:
+  Thermostat: The thermostat interface on Navigators and in programming.
+  Selection: 'Room temperature: lets rooms show this unit''s temperature.'
+  Smart Sleep Button: 'Keypad button link: a press starts or stops the sleep curve. The LED follows the real curve state, including changes made in the Midea app (read every 5 minutes).'
+connections_note: |
+  <p>Set the keypad button's LED behavior to Follow Connection.</p>
+troubleshooting: |
+  <p>If Status says "Pick a unit in the Midea Unit property" or "Midea Bridge Agent not found", fix that first. Any other message comes from the bridge; see the Zone Status on the Midea Bridge Agent. For proxy issues, turn on Debug Mode and check <i>Last Proxy Command</i>.</p>
+history:
+- '2026.12.31.2: The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit''s own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: Own Composer icons.'
+- '2026.12.30.1: Versions now use the build date (year.month.day.build). Updates from GitHub (see Updates below); reports its state to the THEORY Driver Hub when one is installed. First public release.'
+- '1.14.0: Smart Sleep schedule (start time and nights, in Extras and properties; skipped with an event if the unit isn&#39;t in Heat or Cool); Smart Sleep Button keypad connection (press toggles, LED follows the curve); Toggle Midea Sleep Curve and Set Smart Sleep Schedule commands; SLEEP_SCHEDULE variable. Needs Midea Bridge Agent 1.18.0.'
+- '1.13.0: Extras Smart Sleep checkbox starts and stops the Midea app&#39;s sleep curve (through the agent and Midea cloud; Heat or Cool only); Midea Sleep Curve property, SLEEP_CURVE variable and SET_SLEEP_CURVE command. Needs Midea Bridge Agent 1.17.0.'
+- '1.12.0: Follow Me and Smart Sleep on/off checkboxes in the Navigator Extras page (Unit section).'
+- '1.11.1: Room Temperature Source and Return Air Temperature (T1) are hidden on units that don&#39;t report return air; the reported temperature is used.'
+- '1.11.0: Follow Me property and FOLLOW_ME variable; Follow Me On/Off actions and SET_FOLLOW_ME programming command (the driver never changes Follow Me by itself). Note: a wired wall controller may switch Follow Me back on.'
+- '1.10.3: Fix: outdoor temperature and humidity capabilities sent as text True/False, as the thermostat proxy requires, so Navigator can show the unit&#39;s outdoor temperature.'
+- '1.10.2: Debug Mode turns itself off after 10 minutes (also after a restart that left it on).'
+- '1.10.1: Outdoor temperature sent with C/F scale; Extras re-sent after capability changes.'
+- '1.10.0: Shorter Extras label (hours, or &quot;250&gt; h&quot;); reports filter status to the agent for the weekly reminder.'
+- '1.9.2: Extras button label shortened to &quot;Reset&quot;.'
+- '1.9.1: Last Cleaning on Record property and LAST_CLEANING variable.'
+- '1.9.0: Filter Reminder Source: Midea cloud (same hours as the SmartHome app) or Control4 runtime; reset also resets the cloud; Midea Filter Life property.'
+- '1.8.0: Hold modes (2 Hours, Hold Until, Permanent); unit outdoor temperature shown in Navigator.'
+- '1.7.0: Indoor humidity (when the head has a sensor), shown in Navigator without re-adding the driver.'
+- '1.6.0: Room Temperature Source setting; Reported and Return Air (T1) temperature properties.'
+- '1.5.0: Runtime-based filter reminder (limit and editable hours), shown in Extras.'
+- '1.4.0: Filter status and reset button in Extras; Reset Filter command; per-unit beep with daytime window.'
+- '1.3.3: Fix: Midea Unit list now fills reliably (retries until the agent answers; accepts the agent id it announces).'
+- '1.3.2: Documentation: units used by another thermostat are marked &quot;linked&quot;.'
+- '1.3.1: Proper thermostat device: room Selection connection (7000) and Comfort category. Delete and re-add.'
+- '1.3.0: Unit picked from a named dropdown instead of a zone number (existing zone choice is kept).'
+- '1.2.0: Links to the agent by Zone Number (no binding).'
+- '1.1.0: Fan list Auto/Low/Medium/High, Smart Sleep, filter variable and cleared event.'
+- '1.0.0: Initial release.'

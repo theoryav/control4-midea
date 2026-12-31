@@ -8,8 +8,8 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2026.12.31.1 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
-| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.31.1 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
+| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2026.12.31.2 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
+| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.31.2 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
 
 ## Features
 
@@ -114,6 +114,8 @@ cd src/thermostat && zip -X -r ../../midea_thermostat.c4z driver.xml driver.lua 
 ```
 
 Set `DRIVER_VERSION` in driver.lua (`YYYY.MM.DD.N`) and `<version>` in driver.xml (`YYYYMMDDNN`) for every build. Add a release with `tools/releases.py`.
+
+Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.html`) is made by `python3 tools/docgen.py` from `src/<driver>/doc.yaml`, driver.xml and driver.lua. Edit doc.yaml, not the HTML. Run `python3 tools/docgen.py --check` before every build: it fails if any property, action, command, event, variable or connection is not documented, or if the version history doesn't match the driver's version.
 
 ## Licence
 

@@ -2,6 +2,26 @@
   "family": "midea",
   "releases": [
     {
+      "version": "2026.12.31.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Documentation only: each driver's Documentation tab now uses the same layout, with every property, action, command, event, variable and connection listed and explained. The thermostat's SET_SLEEP command now reads \"Turn sleep mode on/off\" in Composer (it always switched the unit's own sleep mode). Nothing else changed. Installs as an update.",
+      "files": {
+        "midea_bridge_agent.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2026.12.31.2/midea_bridge_agent.c4z",
+          "sha256": "9e619aebf98e75152c39c7431ac171b1254ead4868cdc921800d7c2afe3fa94b"
+        },
+        "midea_thermostat.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2026.12.31.2/midea_thermostat.c4z",
+          "sha256": "228b972f1e9a8166cd026003f151261eb68159f77d42f783f0860f70f06e96d9"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.1",
       "status": "beta",
       "critical": false,

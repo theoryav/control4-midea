@@ -1,0 +1,114 @@
+summary: |
+  <p>Local control of Midea (MSmartHome / NetHome Plus) heat pump heads. Pair with one <b>Midea Thermostat</b> driver per zone.</p>
+setup: |
+  <ol>
+  <li>Give each head a DHCP reservation in your router. The heads must be on the same network as the controller.</li>
+  <li>In Composer, go to <b>Agents</b>, click Add, and choose <b>Midea Bridge Agent</b>. Use only one per project. Check that <i>Crypto Self-Test</i> reads <b>OK</b>.</li>
+  <li>Optional: run the <i>Scan Network for Midea Units</i> action. Results appear in <i>Discovered Devices</i>. If the scan finds nothing, get the IPs from your router.</li>
+  <li>Enter each head's IP in <i>Zone 1&ndash;16 IP Address</i>. Each Zone Status should go from Discovering, to Fetching token, to Connected.</li>
+  <li>Add a <b>Midea Thermostat</b> to each room and pick its unit in the <i>Midea Unit</i> dropdown. The thermostat finds the agent automatically; no bindings are needed. <i>Linked Thermostats</i> on the agent shows which zones have a thermostat.</li>
+  </ol>
+sections:
+- heading: How it works
+  html: |
+    <p>Each indoor head has its own Wi-Fi module. The bridge finds it on the LAN (UDP 6445), then, for V3 modules, logs in to Midea's cloud once to fetch that head's token and key. The token and key are cached (encrypted) on the controller. From then on all control is local over TCP 6444 using the encrypted V3 protocol. The cloud is contacted again only if a token stops working or you run <i>Reset Cached Tokens</i>.</p>
+- heading: How a zone is found
+  html: |
+    <p>For each zone IP, the agent sends Midea's UDP discovery to ports 6445 and 20086, and also broadcasts discovery to the whole subnet from UDP port 16445, matching replies to zones by IP. If the head doesn't answer, it logs in to your Midea account, reads the account's device list (shown in <i>Cloud Devices</i>), and tries each unassigned AC device's token against that IP over TCP 6444 until one is accepted. Either way, the match is cached. <i>Cloud Devices</i> shows which zone each device ended up on.</p>
+- heading: Midea cloud filter life
+  html: |
+    <p>With <i>Cloud Account</i> = My MSmartHome account, the agent reads each unit&#39;s filter life from Midea&#39;s cloud filter service (the same data as the SmartHome app&#39;s filter screen: interval, hours left, start date, and the latest cleaning on record) shortly after connecting and then hourly, and passes it to the thermostats. A filter reset from a thermostat also resets it in Midea&#39;s cloud, so the app and Control4 stay in step. The request method (encrypted app2base transmit) follows the open-source ashevchuk/midea-ac project. The unit&#39;s own filter flags are also read: &quot;clean filter&quot; and &quot;replace filter&quot;.</p>
+- heading: Weekly filter reminder
+  html: |
+    <p>Set <i>Filter Reminder Day</i> (Off, Every day, or a weekday) and <i>Filter Reminder Time</i>. At that time, if at least one thermostat reports its filter needs cleaning, the agent fires the <b>Filter Reminder</b> event, sets <b>FILTER_REMINDER_TEXT</b> (e.g. &quot;Filters need cleaning: Main Floor, 2nd Floor&quot;) and <b>FILTERS_DUE_COUNT</b>, and records a Control4 History event (Comfort &gt; Midea &gt; Filter Reminder). <i>Filters Needing Cleaning</i> shows which units are due right now.</p>
+    <p>Program it in Composer: <b>Agents &gt; Midea Bridge Agent &gt; Events &gt; Filter Reminder</b>, then add an <b>Announcements</b> action to play your reminder and/or a <b>Push Notification</b> action (you can include FILTER_REMINDER_TEXT in the message). <i>Test Filter Reminder Now</i> fires it immediately for testing. On OS 3.4+ the History event may also be available for notifications in the Control4 app.</p>
+properties:
+  Driver Version: Version installed now (the same as Current Version).
+  Crypto Self-Test: Verifies the controller's AES-128-ECB, AES-256-CBC and MD5. Must be OK.
+  Cloud Account: <b>My MSmartHome account</b> (default), <b>My NetHome Plus account</b>, or <b>Built-in shared account</b> (a public shared account, which can be locked by other people's use). The agent logs in about 3 seconds after you enter or change the email or password. The token works with any account.
+  Cloud Region: Region of the Midea cloud. Used with the built-in shared account.
+  Cloud Email: Email of your own MSmartHome or NetHome Plus account. The agent signs in about 3 seconds after it changes.
+  Cloud Password: Password for that account. Never printed or reported.
+  Time Zone: Your time zone (IANA name, default America/New_York). Sent with Midea cloud filter resets, as the SmartHome app does.
+  Cloud Status: Last login or token result.
+  Cloud Devices: Devices on your Midea account (name, type, ID, online), with the zone each is matched to. Not available with the built-in shared account.
+  Linked Thermostats: Zones that currently have a thermostat attached.
+  Auto-Relocate Units: 'Yes (default): if a connected unit stops answering at its IP, the agent scans that /24 for TCP 6444 and tries the unit&#39;s saved token on each host; only the right unit accepts it, and the zone&#39;s IP is updated. Runs at most every 30 minutes per unit. The <i>Find Offline Units on Network</i> action runs it immediately. DHCP reservations are still recommended.'
+  Poll Interval (seconds): How often each unit is read. Polls are spread out across the zones.
+  Filter Reminder Day: 'Day of the weekly filter reminder: Off, every day, or one weekday. See <b>Weekly filter reminder</b>.'
+  Filter Reminder Time: Time of the filter reminder.
+  Filters Needing Cleaning: Units whose filter needs cleaning now, or None.
+  Discovered Devices: Units that answered the broadcast, with the zone each matched.
+  Discovery Log: 'The last 14 discovery events, newest first: what was sent, UDP port and binding status, and every reply received (or why it was unusable). Send a screenshot of this when discovery misbehaves.'
+  Last Zone Report: When the last zone report was printed or sent, and how long it was.
+  'Zone #: Status': Each connection step for this zone (Discovering, Fetching token, Connected) and any error. Up to 16 zones; only the zones in use plus one empty zone are shown, and filling the empty one shows the next.
+  'Zone #: IP Address': IP address of the indoor unit for this zone. Give each unit a DHCP reservation.
+  'Zone #: Device ID': Optional. Copy it from Cloud Devices or Discovered Devices to skip discovery for this zone.
+actions:
+  Scan Network for Midea Units: Broadcasts UDP discovery and runs a TCP scan of the controller's and zones' subnets for port 6444, then matches each unit by which account token it accepts. Results appear in Discovered Devices, and units not in a zone are added to one (their previous zone if known). Takes about a minute.
+  Test Cloud Login: Signs in to the Midea cloud now and shows the result in Cloud Status.
+  Reconnect All Zones: Drops and reopens the connection to every unit.
+  Reset Cached Tokens (re-fetch from cloud): Forgets cached device info and tokens and fetches them again.
+  Refresh Cloud Device List: Reads the device list from the Midea account again (Cloud Devices).
+  Find Offline Units on Network: Runs Auto-Relocate now for every unit that isn't answering.
+  Clear All Zones and Rediscover: Empties every zone and its cached device info, then scans. Each unit goes back to the zone number it had, so thermostat links stay correct; new units take the first empty zone.
+  Print Zone Report (Lua output): Reads every unit and prints a report of each zone to the Lua output (or sends it to the Driver Hub).
+  Print Sleep Curves from Midea Cloud (Lua output): Reads the sleep curves saved in the Midea cloud and prints them to the Lua output.
+  Test Filter Reminder Now: Fires the filter reminder now, for testing.
+events:
+  Zone Offline: A unit stops answering.
+  Filter Reminder: At the reminder day and time, when at least one unit's filter needs cleaning. FILTER_REMINDER_TEXT holds the message.
+variables:
+  FILTER_REMINDER_TEXT: 'Reminder text, for example "Filters need cleaning: Main Floor, 2nd Floor".'
+  FILTERS_DUE_COUNT: Number of units whose filter needs cleaning.
+troubleshooting: |
+  <ul>
+  <li><b>No UDP discovery reply</b>: the agent falls back to the cloud device list over TCP automatically. &quot;Could not reach ... on UDP or TCP 6444&quot; means the IP is wrong, the head is off Wi-Fi, or it is on another VLAN or subnet. &quot;Answers on TCP 6444 but no cloud device&#39;s token matched&quot; means the head isn&#39;t on the logged-in account.</li>
+  <li><b>Cloud error 7610</b>: Midea has temporarily locked the account for too many logins in an hour. The bridge logs in only once for all zones, then waits 75 minutes before trying again; Midea's lock can last several hours. The built-in shared account is used by many people, so if it keeps hitting 7610, switch <i>Cloud Account</i> to your own account. Once every zone shows Connected, the cloud isn't needed again.</li>
+  <li><b>Token fetch failed</b>: run Test Cloud Login. If the built-in account fails, switch to your own MSmartHome account.</li>
+  <li><b>Authentication failed</b>: the driver tries both token byte orders automatically. Run Reset Cached Tokens. If it still fails, set Debug Mode On and send the Lua output.</li>
+  <li><b>Type is not AC</b>: the head reports a device type other than 0xAC. This driver speaks the AC (split/heat pump head) protocol.</li>
+  </ul>
+technical: |
+  <p>Discovery: UDP 6445/20086. Control: TCP 6444. V3 framing: 0x8370 packets, AES-256-CBC with a session key from the token handshake, renewed every 11 h. Inner packets: 0x5A5A, AES-128-ECB with an MD5 signature. AC frames 0xAA, query 0x41, set 0x40, state 0xC0. Protocol ported from msmart-ng (MIT).</p>
+history:
+- '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: Own Composer icons.'
+- '2026.12.30.1: Versions now use the build date (year.month.day.build). Updates from GitHub (Current Version, Server Version, Available Versions, Automatic Updates; see Updates below). First public release.'
+- '1.18.0: Sleep curve status read every 5 minutes (keypad LEDs and Extras follow changes made in the Midea app); thermostats are told when a curve start or stop is refused.'
+- '1.17.1: Sleep curve start and end times shown in local time (the Midea cloud reports them in UTC).'
+- '1.17.0: Midea app sleep curve: reads each unit&#39;s curve status from the Midea cloud every 15 minutes and starts/stops it for the thermostat&#39;s Smart Sleep checkbox; shown in the Zone Report and hub state.'
+- '1.16.1: Sleep curve probe leaves out the empty curve ID and accepts test values from the Driver Hub.'
+- '1.16.0: Works with the THEORY Driver Hub agent: Zone Report and Sleep Curve Probe available as read-only hub actions, a state summary, and Composer reports also sent to the hub (device IDs and IP addresses masked; no tokens or logins).'
+- '1.15.3: Sleep curve probe sends the decrypted serial number and tries area/precision combinations.'
+- '1.15.2: Sleep curve probe uses the exact fields the SmartHome app sends.'
+- '1.15.1: Sleep curve probe tries the extra fields the Midea service asks for.'
+- '1.15.0: Print Sleep Curves action: read-only look at the Midea app&#39;s sleep curve data for each unit (diagnostics for a future Smart Sleep curve feature).'
+- '1.14.2: Units whose return-air (T1) reply is empty are reported as not supporting it (thermostats then hide the return-air options); Zone Report no longer hides harmless cloud fields.'
+- '1.14.1: Zone Report also asks each unit for diagnostic groups 0&ndash;5 and prints the raw replies; hides serial numbers, MAC addresses, home and room IDs.'
+- '1.14.0: Print Zone Report action (every zone&#39;s state, raw replies and cached cloud data, secrets hidden, no new cloud login); return-air (T1) replies accepted when the unit clears the group bit, and units that missed the T1 query are re-asked every 30 polls; Follow Me can be set from a thermostat command.'
+- '1.13.1: Debug Mode turns itself off after 10 minutes (also after a restart that left it on).'
+- '1.13.0: Weekly Filter Reminder event (day/time), FILTER_REMINDER_TEXT / FILTERS_DUE_COUNT variables, History event, Test Filter Reminder action.'
+- '1.12.1: Latest filter cleaning on record (Midea cloud maintenance history) passed to thermostats.'
+- '1.12.0: Midea cloud filter life (read hourly) and cloud filter reset; unit &quot;replace filter&quot; flag; Time Zone property.'
+- '1.11.1: Zone fields renamed (&quot;Zone N: Status&quot;, &quot;Zone N: IP Address&quot;, &quot;Zone N: Device ID&quot;) so Composer shows them in order after Update Driver; existing settings are moved over automatically.'
+- '1.11.0: Zones shown dynamically and grouped (Status first); Clear All Zones and Rediscover; Scan Network adds found units to zones.'
+- '1.10.0: Reads indoor humidity (newer-protocol tag 0x0015) from heads that have a sensor; heads without one are detected and no longer asked.'
+- '1.9.0: Reads each head&#39;s return-air (T1) temperature for the thermostat&#39;s Room Temperature Source setting.'
+- '1.8.0: Scan Network also scans over TCP and names each unit (works where UDP replies are blocked).'
+- '1.7.0: Auto-relocate units whose IP changed (TCP scan + token match); Find Offline Units action.'
+- '1.6.0: Filter status also read from the newer protocol value the SmartHome app uses; filter reset (classic flag + newer-protocol reset); Beep on Commands moved to each thermostat.'
+- '1.5.1: Fix: commands keep the unit&#39;s Follow Me setting (wall-controller systems regulate on the wall thermostat&#39;s sensor); previously every command turned it off.'
+- '1.5.0: Broadcast discovery alongside per-zone discovery, matched by IP; Discovery Log property.'
+- '1.4.3: Fix: thermostats are found by device ID (the key of GetDevicesByC4iName), so unit lists and re-link calls reach them; list sent &quot;|&quot;-separated; re-calls thermostats every 5 minutes.'
+- '1.4.2: Fix: zones that ignore discovery are matched to cloud devices one at a time (parallel matching made zones skip their own device); online devices are tried first.'
+- '1.4.1: Unit list marks units used by another thermostat as &quot;linked&quot;.'
+- '1.4.0: Sends each thermostat a named unit list for its Midea Unit dropdown.'
+- '1.3.1: Optional per-zone Device ID; TCP fallback tries every account device (AC first); clear status when a unit reports a non-AC device type.'
+- '1.3.0: Cloud Devices list; discovery on UDP 6445 and 20086; automatic TCP fallback that matches each IP to an account device; one shared login for all callers.'
+- '1.2.3: Default account is My MSmartHome; logs in as soon as credentials are entered.'
+- '1.2.2: One shared cloud login for all zones; pauses logins after a failure (75 min after 7610, 6 h after a wrong password) so Midea doesn''t lock the account.'
+- '1.2.1: Fixed Cloud Password property definition.'
+- '1.2.0: Now installs as an Agent; thermostats link by Zone Number instead of bindings.'
+- '1.1.0: 16 zones.'
+- '1.0.0: Initial release.'
