@@ -2,6 +2,21 @@
   "family": "midea",
   "releases": [
     {
+      "version": "2026.12.31.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Thermostat only: sensor readings for other drivers and programming (room and outdoor temperature in C and F, humidity on units with a sensor, SENSORS_VALID). Stale or missing readings are empty.",
+      "files": {
+        "midea_thermostat.c4z": {
+          "version": "2026.12.31.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2026.12.31.3/midea_thermostat.c4z",
+          "sha256": "e8fc68cd43e3d326c92f080e035996ca2b592a7bff6c773735ebf9b3c3796d6b"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.2",
       "status": "beta",
       "critical": false,

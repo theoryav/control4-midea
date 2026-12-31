@@ -10,9 +10,9 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Midea Thermostat</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.3</p>
 <p>One instance per Midea indoor head. Requires the <b>Midea Bridge Agent</b>.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#s2">Sensor readings for other drivers</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol><li>Add the driver to the room the head serves.</li>
@@ -38,6 +38,16 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <li>Beep: <i>Beep on Commands</i> is set per unit: Never, Always, or Daytime only between <i>Daytime Starts</i> and <i>Daytime Ends</i> (controller local time; the window may cross midnight).</li>
 <li>Midea doesn't report whether the compressor is running. The HVAC state shown follows the mode; in Auto it compares room temperature to the setpoint.</li>
 <li>The scale follows the Control4 project and is remembered.</li>
+</ul>
+
+<h2 id="s2">Sensor readings for other drivers</h2>
+<p>The thermostat publishes the unit&#39;s readings as variables, so other drivers (for example a bathroom fan timer) and programming can use them. Only readings the unit really reports are published. A reading that is not available, or is stale, is an empty string, never a made-up number.</p>
+<ul>
+<li><b>Room temperature</b> (ROOM_TEMP_C, ROOM_TEMP_F): the temperature Control4 shows for the room (see <i>Room Temperature Source</i>). ROOM_TEMP_SOURCE says where it comes from. With Follow Me on, the unit regulates on the wall controller&#39;s sensor and may report that reading instead of its own; this has not been confirmed either way.</li>
+<li><b>Outdoor temperature</b> (OUTDOOR_TEMP_C, OUTDOOR_TEMP_F): the outdoor unit&#39;s sensor, sent by every indoor unit. Empty when the unit reports no value. Sun and defrost cycles can affect it.</li>
+<li><b>Humidity</b> (HUMIDITY, percent): only units with a humidity sensor. HUMIDITY_AVAILABLE says whether the unit has one.</li>
+<li><b>Stale readings</b>: SENSORS_VALID is true while the unit is online and its last report is under 3 minutes old. When it is false, all readings above are empty. SENSORS_UPDATED is the local time of the last report.</li>
+<li>Return-air (T1) temperature is not published separately: the tested units don&#39;t report it.</li>
 </ul>
 
 <h2 id="properties">Properties</h2>
@@ -145,7 +155,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>POWER</b></td><td>True while the unit is on.</td></tr>
 <tr><td class="n"><b>ECO</b></td><td>True while Eco is on.</td></tr>
 <tr><td class="n"><b>FOLLOW_ME</b></td><td>True while Follow Me is on.</td></tr>
-<tr><td class="n"><b>HUMIDITY</b></td><td>Humidity in percent, or empty without a sensor.</td></tr>
+<tr><td class="n"><b>HUMIDITY</b></td><td>Indoor humidity in percent (whole number). Empty when the unit has no sensor or the reading is stale.</td></tr>
 <tr><td class="n"><b>LAST_CLEANING</b></td><td>Latest cleaning in Midea's maintenance history.</td></tr>
 <tr><td class="n"><b>SLEEP</b></td><td>True while the unit's sleep mode is on.</td></tr>
 <tr><td class="n"><b>SLEEP_CURVE</b></td><td>True while the sleep curve runs.</td></tr>
@@ -153,8 +163,16 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>FILTER_ALERT</b></td><td>True while the filter needs cleaning.</td></tr>
 <tr><td class="n"><b>HVAC_MODE</b></td><td>Off, Heat, Cool, Auto, Dry or Fan.</td></tr>
 <tr><td class="n"><b>SETPOINT</b></td><td>Setpoint in the project's scale.</td></tr>
-<tr><td class="n"><b>INDOOR_TEMP</b></td><td>Room temperature in the project's scale.</td></tr>
-<tr><td class="n"><b>OUTDOOR_TEMP</b></td><td>Outdoor temperature in the project's scale.</td></tr>
+<tr><td class="n"><b>INDOOR_TEMP</b></td><td>Room temperature in the project's scale. Empty when stale.</td></tr>
+<tr><td class="n"><b>OUTDOOR_TEMP</b></td><td>Outdoor temperature in the project's scale. Empty when stale.</td></tr>
+<tr><td class="n"><b>ROOM_TEMP_C</b></td><td>Room temperature in Celsius (0.5 steps). Empty when stale.</td></tr>
+<tr><td class="n"><b>ROOM_TEMP_F</b></td><td>Room temperature in Fahrenheit (whole degrees). Empty when stale.</td></tr>
+<tr><td class="n"><b>OUTDOOR_TEMP_C</b></td><td>Outdoor temperature in Celsius (0.5 steps). Empty when the unit reports none or the reading is stale.</td></tr>
+<tr><td class="n"><b>OUTDOOR_TEMP_F</b></td><td>Outdoor temperature in Fahrenheit (whole degrees). Empty when the unit reports none or the reading is stale.</td></tr>
+<tr><td class="n"><b>HUMIDITY_AVAILABLE</b></td><td>True when the unit has a humidity sensor.</td></tr>
+<tr><td class="n"><b>SENSORS_VALID</b></td><td>True while the unit is online and its last report is under 3 minutes old.</td></tr>
+<tr><td class="n"><b>SENSORS_UPDATED</b></td><td>Local time of the unit's last report.</td></tr>
+<tr><td class="n"><b>ROOM_TEMP_SOURCE</b></td><td>Where the room temperature comes from (the indoor unit, its return-air sensor, or possibly the wall controller when Follow Me is on).</td></tr>
 </table>
 
 <h2 id="connections">Connections</h2>
@@ -176,6 +194,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.3</td><td>Sensor readings for other drivers: room and outdoor temperature in Celsius and Fahrenheit, humidity (units with a sensor), and whether the readings are current. Stale or missing readings are empty. Needs no agent update.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit's own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.1</td><td>Own Composer icons.</td></tr>
 <tr><td class="n">2026.12.30.1</td><td>Versions now use the build date (year.month.day.build). Updates from GitHub (see Updates below); reports its state to the THEORY Driver Hub when one is installed. First public release.</td></tr>

@@ -26,6 +26,16 @@ sections:
     <li>Midea doesn't report whether the compressor is running. The HVAC state shown follows the mode; in Auto it compares room temperature to the setpoint.</li>
     <li>The scale follows the Control4 project and is remembered.</li>
     </ul>
+- heading: Sensor readings for other drivers
+  html: |
+    <p>The thermostat publishes the unit&#39;s readings as variables, so other drivers (for example a bathroom fan timer) and programming can use them. Only readings the unit really reports are published. A reading that is not available, or is stale, is an empty string, never a made-up number.</p>
+    <ul>
+    <li><b>Room temperature</b> (ROOM_TEMP_C, ROOM_TEMP_F): the temperature Control4 shows for the room (see <i>Room Temperature Source</i>). ROOM_TEMP_SOURCE says where it comes from. With Follow Me on, the unit regulates on the wall controller&#39;s sensor and may report that reading instead of its own; this has not been confirmed either way.</li>
+    <li><b>Outdoor temperature</b> (OUTDOOR_TEMP_C, OUTDOOR_TEMP_F): the outdoor unit&#39;s sensor, sent by every indoor unit. Empty when the unit reports no value. Sun and defrost cycles can affect it.</li>
+    <li><b>Humidity</b> (HUMIDITY, percent): only units with a humidity sensor. HUMIDITY_AVAILABLE says whether the unit has one.</li>
+    <li><b>Stale readings</b>: SENSORS_VALID is true while the unit is online and its last report is under 3 minutes old. When it is false, all readings above are empty. SENSORS_UPDATED is the local time of the last report.</li>
+    <li>Return-air (T1) temperature is not published separately: the tested units don&#39;t report it.</li>
+    </ul>
 properties:
   Driver Version: Version installed now (the same as Current Version).
   Midea Unit: Indoor unit this thermostat controls, filled in by the agent as zone, name and IP. Units already used by another thermostat are marked linked. Empty? Run <b>Refresh Unit List</b>.
@@ -100,7 +110,15 @@ variables:
   POWER: True while the unit is on.
   ECO: True while Eco is on.
   FOLLOW_ME: True while Follow Me is on.
-  HUMIDITY: Humidity in percent, or empty without a sensor.
+  HUMIDITY: Indoor humidity in percent (whole number). Empty when the unit has no sensor or the reading is stale.
+  HUMIDITY_AVAILABLE: True when the unit has a humidity sensor.
+  ROOM_TEMP_C: Room temperature in Celsius (0.5 steps). Empty when stale.
+  ROOM_TEMP_F: Room temperature in Fahrenheit (whole degrees). Empty when stale.
+  OUTDOOR_TEMP_C: Outdoor temperature in Celsius (0.5 steps). Empty when the unit reports none or the reading is stale.
+  OUTDOOR_TEMP_F: Outdoor temperature in Fahrenheit (whole degrees). Empty when the unit reports none or the reading is stale.
+  SENSORS_VALID: True while the unit is online and its last report is under 3 minutes old.
+  SENSORS_UPDATED: Local time of the unit's last report.
+  ROOM_TEMP_SOURCE: Where the room temperature comes from (the indoor unit, its return-air sensor, or possibly the wall controller when Follow Me is on).
   LAST_CLEANING: Latest cleaning in Midea's maintenance history.
   SLEEP: True while the unit's sleep mode is on.
   SLEEP_CURVE: True while the sleep curve runs.
@@ -108,8 +126,8 @@ variables:
   FILTER_ALERT: True while the filter needs cleaning.
   HVAC_MODE: Off, Heat, Cool, Auto, Dry or Fan.
   SETPOINT: Setpoint in the project's scale.
-  INDOOR_TEMP: Room temperature in the project's scale.
-  OUTDOOR_TEMP: Outdoor temperature in the project's scale.
+  INDOOR_TEMP: Room temperature in the project's scale. Empty when stale.
+  OUTDOOR_TEMP: Outdoor temperature in the project's scale. Empty when stale.
 connections:
   Thermostat: The thermostat interface on Navigators and in programming.
   Selection: 'Room temperature: lets rooms show this unit''s temperature.'
@@ -119,6 +137,7 @@ connections_note: |
 troubleshooting: |
   <p>If Status says "Pick a unit in the Midea Unit property" or "Midea Bridge Agent not found", fix that first. Any other message comes from the bridge; see the Zone Status on the Midea Bridge Agent. For proxy issues, turn on Debug Mode and check <i>Last Proxy Command</i>.</p>
 history:
+- '2026.12.31.3: Sensor readings for other drivers: room and outdoor temperature in Celsius and Fahrenheit, humidity (units with a sensor), and whether the readings are current. Stale or missing readings are empty. Needs no agent update.'
 - '2026.12.31.2: The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit''s own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Own Composer icons.'
 - '2026.12.30.1: Versions now use the build date (year.month.day.build). Updates from GitHub (see Updates below); reports its state to the THEORY Driver Hub when one is installed. First public release.'

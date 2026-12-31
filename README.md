@@ -9,7 +9,7 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2026.12.31.2 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
-| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.31.2 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
+| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.31.3 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
 
 ## Features
 
@@ -18,6 +18,7 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 - Holds (2 hours, Hold Until, Permanent) that put the earlier settings back when they end.
 - Outdoor temperature from the unit's outdoor sensor, shown in Navigator (optional).
 - Indoor humidity on units that have a sensor.
+- Sensor readings for other drivers and programming: room and outdoor temperature (Celsius and Fahrenheit), humidity on units with a sensor, and SENSORS_VALID. Missing or stale readings are empty, never made up.
 - Filter: life and cleaning history from the Midea cloud, runtime count, the unit's own filter flag, a Reset button in Navigator Extras (also resets the life in the Midea app), Filter Alert events and a weekly Filter Reminder event on the agent.
 - Follow Me (whether the unit regulates on the wall controller's sensor or its own): shown, and set on/off from Extras, actions or programming. The driver never changes it on its own.
 - Smart Sleep (the Midea app's sleep curve, run from the Midea cloud): start or stop it from Extras, programming or a keypad button. A schedule in Extras can start it on chosen nights at a chosen time. The keypad LED follows the real curve state, including changes made in the Midea app.

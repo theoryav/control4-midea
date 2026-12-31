@@ -8,7 +8,7 @@
   Presents a thermostatV2 proxy.
 ]]
 
-DRIVER_VERSION = "2026.12.31.2"
+DRIVER_VERSION = "2026.12.31.3"
 require("hub_reporter")   -- Driver Hub add-on (no-op when no hub is installed)
 require("theory_updater")  -- updates from GitHub releases
 UPDATE_REPO = "theoryav/control4-midea"
@@ -569,6 +569,34 @@ local function PushCapabilities()
   PushExtras()
 end
 
+-- Sensor variables for other drivers and programming (e.g. a bathroom fan timer).
+-- Readings are only what the unit really reports; "" = not available or stale.
+-- Stale = unit offline or no report for SENSOR_STALE_S seconds.
+local SENSOR_STALE_S = 180
+local function fmtC(c) return c and tostring(round(c, 0.5)) or "" end
+local function fmtF(c) return c and string.format("%d", round(c2f(c))) or "" end
+local function PublishSensors()
+  local valid = S.online == true and S.lastState ~= nil and os.time() - S.lastState < SENSOR_STALE_S
+  local function v(x) if valid then return x end return nil end
+  local room, out, hum = v(S.indoor), v(S.outdoor), v(S.hasHum and S.humidity or nil)
+  local vals = {
+    ROOM_TEMP_C = fmtC(room), ROOM_TEMP_F = fmtF(room),
+    OUTDOOR_TEMP_C = fmtC(out), OUTDOOR_TEMP_F = fmtF(out),
+    HUMIDITY = hum and string.format("%d", round(hum)) or "",
+    INDOOR_TEMP = room and tostring(scaled(room)) or "",
+    OUTDOOR_TEMP = out and tostring(scaled(out)) or "",
+    HUMIDITY_AVAILABLE = S.hasHum and "1" or "0",
+    SENSORS_VALID = valid and "1" or "0",
+    SENSORS_UPDATED = S.lastState and os.date("%Y-%m-%d %H:%M:%S", S.lastState) or "",
+    ROOM_TEMP_SOURCE = (Properties["Room Temperature Source"] == "Return air sensor (T1)" and S.returnAir) and "Indoor unit return-air sensor (T1)"
+      or (S.followMe and "Indoor unit report; Follow Me is on, so the unit may be using the wall controller's sensor" or "Indoor unit"),
+  }
+  S.sensorVals = S.sensorVals or {}
+  for k, x in pairs(vals) do
+    if S.sensorVals[k] ~= x then S.sensorVals[k] = x; C4:SetVariable(k, x) end
+  end
+end
+
 SetOnline = function(on)
   if S.online ~= on then
     S.online = on
@@ -576,6 +604,7 @@ SetOnline = function(on)
     C4:SetVariable("ONLINE", on and "1" or "0")
     C4:FireEvent(on and "Zone Online" or "Zone Offline")
   end
+  PublishSensors()
 end
 
 PushState = function()
@@ -646,8 +675,7 @@ PushState = function()
 
   C4:SetVariable("HVAC_MODE", hvacMode)
   C4:SetVariable("SETPOINT", tostring(S.target and scaled(S.target, true) or ""))
-  C4:SetVariable("INDOOR_TEMP", tostring(S.indoor and scaled(S.indoor) or ""))
-  C4:SetVariable("OUTDOOR_TEMP", tostring(S.outdoor and scaled(S.outdoor) or ""))
+  PublishSensors()   -- INDOOR_TEMP, OUTDOOR_TEMP, HUMIDITY and the sensor variables
   C4:SetVariable("POWER", S.power and "1" or "0")
   C4:SetVariable("ECO", S.eco and "1" or "0")
   C4:SetVariable("FOLLOW_ME", S.followMe and "1" or "0")
@@ -695,7 +723,6 @@ local function OnZoneState(p)
     if h ~= S.humidity then
       S.humidity = h
       Notify("HUMIDITY_CHANGED", { HUMIDITY = h })
-      C4:SetVariable("HUMIDITY", tostring(h))
     end
     SetProp("Indoor Humidity", h .. "%")
   else
@@ -775,6 +802,14 @@ function OnDriverInit()
   C4:AddVariable("SETPOINT", "", "STRING")
   C4:AddVariable("INDOOR_TEMP", "", "STRING")
   C4:AddVariable("OUTDOOR_TEMP", "", "STRING")
+  C4:AddVariable("ROOM_TEMP_C", "", "STRING")
+  C4:AddVariable("ROOM_TEMP_F", "", "STRING")
+  C4:AddVariable("OUTDOOR_TEMP_C", "", "STRING")
+  C4:AddVariable("OUTDOOR_TEMP_F", "", "STRING")
+  C4:AddVariable("HUMIDITY_AVAILABLE", "0", "BOOL")
+  C4:AddVariable("SENSORS_VALID", "0", "BOOL")
+  C4:AddVariable("SENSORS_UPDATED", "", "STRING")
+  C4:AddVariable("ROOM_TEMP_SOURCE", "", "STRING")
 end
 
 -- Debug output slows the controller: Debug Mode always switches itself off after 10 minutes
@@ -854,7 +889,7 @@ function OnDriverLateInit()
   C4:SetTimer(2000, function() Hello() end)
   S.schedDone = C4:PersistGetValue("SleepSchedDone")
   C4:SetVariable("SLEEP_SCHEDULE", SchedOn() and "1" or "0")
-  C4:SetTimer(60000, function() CheckSleepSchedule() end, true)
+  C4:SetTimer(60000, function() CheckSleepSchedule(); PublishSensors() end, true)
   local tries = 0
   C4:SetTimer(15000, function(t)
     tries = tries + 1
