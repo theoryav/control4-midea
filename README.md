@@ -36,7 +36,7 @@ Confirmed working on real hardware.
 | KJR-120W/MBF | Wired wall controller | | same | Follow Me changes made at the wall controller are shown in Control4 | A wired wall controller may switch Follow Me back on. |
 | US-SK107 | Wi-Fi module in the indoor unit | | same | Local V3 sessions | |
 
-Control4 controller tested: CORE 3 running OS 4.2.1
+Control4 controller tested: CORE 3 running OS 4.3.0
 
 ## Untested or partly tested
 
@@ -62,7 +62,7 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 
 ## Requirements
 
-- Control4 OS 3.2 or later (tested on 4.2.1).
+- Control4 OS 3.2 or later (tested on 4.3.0).
 - The units on the same network as the controller, set up in the MSmartHome app.
 - A Midea MSmartHome account (needed for filter life, filter reset and Smart Sleep). NetHome Plus or the built-in shared account can be used to fetch keys only.
 
