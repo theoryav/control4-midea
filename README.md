@@ -26,6 +26,10 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 - Updates from this repo (see Updates below).
 - Optional: reports state and diagnostics to the THEORY Driver Hub ([control4-driver-hub](https://github.com/theoryav/control4-driver-hub)) when one is installed.
 
+## Graphics
+
+These drivers use Control4's built-in icons, so there are no custom icons to show yet. Once custom icons are added, run `python3 tools/icon_sheet.py` to build `docs/icons.png` and show it here.
+
 ## Tested equipment
 
 Confirmed working on real hardware.
