@@ -8,8 +8,8 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2026.12.30.1 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
-| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.30.1 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
+| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2026.12.31.1 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
+| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2026.12.31.1 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
 
 ## Features
 
@@ -28,7 +28,9 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 
 ## Graphics
 
-These drivers use Control4's built-in icons, so there are no custom icons to show yet. Once custom icons are added, run `python3 tools/icon_sheet.py` to build `docs/icons.png` and show it here.
+![Midea driver icons](docs/icons.png)
+
+Composer icons for the bridge agent (an indoor unit linked to the network) and the thermostat (an indoor unit with airflow). The thermostat uses Control4's standard thermostat screen in Navigator, so it has no tile icons of its own. Rebuild this picture with `python3 tools/icon_sheet.py` after icons change.
 
 ## Tested equipment
 

@@ -6,15 +6,17 @@
 	<model>Midea Bridge Agent</model>
 	<created>10/21/2026 12:00</created>
 	<modified>12/30/2026 12:00</modified>
-	<version>2026123001</version>
+	<version>2026123101</version>
 	<control>lua_gen</control>
 	<controlmethod>IP</controlmethod>
 	<driver>DriverWorks</driver>
 	<minimum_os_version>3.2.0</minimum_os_version>
 	<agent>true</agent>
 	<combo>true</combo>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
 	<proxies>
-		<proxy>midea_bridge_agent</proxy>
+		<proxy image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">midea_bridge_agent</proxy>
 	</proxies>
 	<capabilities/>
 	<events>
