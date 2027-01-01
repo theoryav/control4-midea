@@ -137,6 +137,7 @@ connections_note: |
 troubleshooting: |
   <p>If Status says "Pick a unit in the Midea Unit property" or "Midea Bridge Agent not found", fix that first. Any other message comes from the bridge; see the Zone Status on the Midea Bridge Agent. For proxy issues, turn on Debug Mode and check <i>Last Proxy Command</i>.</p>
 history:
+- '2027.01.01.1: Smart Sleep Start Time, Smart Sleep Nights and Last Smart Sleep Schedule are hidden while Smart Sleep Schedule is Off, and Daytime Starts and Ends unless Beep on Commands is Daytime only; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.'
 - '2026.12.31.3: Sensor readings for other drivers: room and outdoor temperature in Celsius and Fahrenheit, humidity (units with a sensor), and whether the readings are current. Stale or missing readings are empty. Needs no agent update.'
 - '2026.12.31.2: The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit''s own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Own Composer icons.'
@@ -165,3 +166,11 @@ history:
 - '1.2.0: Links to the agent by Zone Number (no binding).'
 - '1.1.0: Fan list Auto/Low/Medium/High, Smart Sleep, filter variable and cleared event.'
 - '1.0.0: Initial release.'
+shown_when:
+  Smart Sleep Start Time: <b>Smart Sleep Schedule</b> is On
+  Smart Sleep Nights: <b>Smart Sleep Schedule</b> is On
+  Last Smart Sleep Schedule: <b>Smart Sleep Schedule</b> is On
+  Daytime Starts: <b>Beep on Commands</b> is Daytime only
+  Daytime Ends: <b>Beep on Commands</b> is Daytime only
+  Room Temperature Source: the unit reports a return air (T1) reading
+  Return Air Temperature (T1): the unit reports a return air (T1) reading

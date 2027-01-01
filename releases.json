@@ -2,6 +2,26 @@
   "family": "midea",
   "releases": [
     {
+      "version": "2027.01.01.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Settings that the current choices leave unused are hidden in Composer and come back when they matter. Updater 1.3.0 hides Stable Days while Automatic Updates is Off.",
+      "files": {
+        "midea_thermostat.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.1/midea_thermostat.c4z",
+          "sha256": "61d70ca99881c754342a80f8d01516d1d5423ef8c4bc4d51f71945b1f67d77d0"
+        },
+        "midea_bridge_agent.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.1/midea_bridge_agent.c4z",
+          "sha256": "16f577eb00f6bfb8ae1302090d4e4a8635f90e9a16b005faaf8df9348db6d5ab"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.3",
       "status": "beta",
       "critical": false,

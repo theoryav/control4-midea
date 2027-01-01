@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Midea Bridge Agent</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
 <p>Local control of Midea (MSmartHome / NetHome Plus) heat pump heads. Pair with one <b>Midea Thermostat</b> driver per zone.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#s2">How a zone is found</a> &middot; <a href="#s3">Midea cloud filter life</a> &middot; <a href="#s4">Weekly filter reminder</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
@@ -45,8 +45,8 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr class="grp"><td colspan="4">Midea Cloud (only used to fetch each head's V3 token)</td></tr>
 <tr><td class="n"><b>Cloud Account</b></td><td>Built-in shared account / My MSmartHome account / My NetHome Plus account</td><td>My MSmartHome account</td><td><b>My MSmartHome account</b> (default), <b>My NetHome Plus account</b>, or <b>Built-in shared account</b> (a public shared account, which can be locked by other people's use). The agent logs in about 3 seconds after you enter or change the email or password. The token works with any account.</td></tr>
 <tr><td class="n"><b>Cloud Region</b></td><td>US / DE / KR</td><td>US</td><td>Region of the Midea cloud. Used with the built-in shared account.</td></tr>
-<tr><td class="n"><b>Cloud Email</b></td><td>Text</td><td></td><td>Email of your own MSmartHome or NetHome Plus account. The agent signs in about 3 seconds after it changes.</td></tr>
-<tr><td class="n"><b>Cloud Password</b></td><td>Text</td><td></td><td>Password for that account. Never printed or reported.</td></tr>
+<tr><td class="n"><b>Cloud Email</b></td><td>Text</td><td></td><td>Email of your own MSmartHome or NetHome Plus account. The agent signs in about 3 seconds after it changes. <i>Shown only when <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account.</i></td></tr>
+<tr><td class="n"><b>Cloud Password</b></td><td>Text</td><td></td><td>Password for that account. Never printed or reported. <i>Shown only when <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account.</i></td></tr>
 <tr><td class="n"><b>Time Zone</b></td><td>Text</td><td>America/New_York</td><td>Your time zone (IANA name, default America/New_York). Sent with Midea cloud filter resets, as the SmartHome app does.</td></tr>
 <tr><td class="n"><b>Cloud Status</b></td><td>Read-only</td><td></td><td>Last login or token result.</td></tr>
 <tr><td class="n"><b>Cloud Devices</b></td><td>Read-only</td><td></td><td>Devices on your Midea account (name, type, ID, online), with the zone each is matched to. Not available with the built-in shared account.</td></tr>
@@ -121,7 +121,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Poll Interval (seconds)</b></td><td>10 to 600</td><td>30</td><td>How often each unit is read. Polls are spread out across the zones.</td></tr>
 <tr class="grp"><td colspan="4">Filter Reminder</td></tr>
 <tr><td class="n"><b>Filter Reminder Day</b></td><td>Off / Every day / Sunday / Monday / Tuesday / Wednesday / Thursday / Friday / Saturday</td><td>Off</td><td>Day of the weekly filter reminder: Off, every day, or one weekday. See <b>Weekly filter reminder</b>.</td></tr>
-<tr><td class="n"><b>Filter Reminder Time</b></td><td>12:00 AM to 11:30 PM (48 choices)</td><td>2:00 PM</td><td>Time of the filter reminder.</td></tr>
+<tr><td class="n"><b>Filter Reminder Time</b></td><td>12:00 AM to 11:30 PM (48 choices)</td><td>2:00 PM</td><td>Time of the filter reminder. <i>Shown only when <b>Filter Reminder Day</b> is not Off.</i></td></tr>
 <tr><td class="n"><b>Filters Needing Cleaning</b></td><td>Read-only</td><td></td><td>Units whose filter needs cleaning now, or None.</td></tr>
 <tr class="grp"><td colspan="4">Discovery</td></tr>
 <tr><td class="n"><b>Discovered Devices</b></td><td>Read-only</td><td></td><td>Units that answered the broadcast, with the zone each matched.</td></tr>
@@ -132,7 +132,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
 <tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
 <tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
-<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it. <i>Shown only when <b>Automatic Updates</b> is On.</i></td></tr>
 <tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
 </table>
 
@@ -186,6 +186,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.1</td><td>Cloud Email and Cloud Password are hidden while the built-in shared account is chosen, and Filter Reminder Time while Filter Reminder Day is Off; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.1</td><td>Own Composer icons.</td></tr>
 <tr><td class="n">2026.12.30.1</td><td>Versions now use the build date (year.month.day.build). Updates from GitHub (Current Version, Server Version, Available Versions, Automatic Updates; see Updates below). First public release.</td></tr>

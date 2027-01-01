@@ -8,7 +8,7 @@
   Presents a thermostatV2 proxy.
 ]]
 
-DRIVER_VERSION = "2026.12.31.3"
+DRIVER_VERSION = "2027.01.01.1"
 require("hub_reporter")   -- Driver Hub add-on (no-op when no hub is installed)
 require("theory_updater")  -- updates from GitHub releases
 UPDATE_REPO = "theoryav/control4-midea"
@@ -865,6 +865,7 @@ end
 function OnDriverLateInit()
   C4:UpdateProperty("Driver Version", DRIVER_VERSION)
   StartDebugTimer()
+  pcall(ShowHide)
   S.scale = C4:PersistGetValue("Scale") or "FAHRENHEIT"
   F.hours = tonumber((C4:PersistGetValue("FilterHours"))) or 0
   S.lastCleanTxt = C4:PersistGetValue("LastCleaning")
@@ -906,9 +907,24 @@ function OnDriverLateInit()
 end
 
 local lastPress = 0
+-- Hide settings the current choices leave unused (shown again as soon as they
+-- matter). Runs at start-up, because Composer shows every property again after
+-- an update or a restart, and after every change of a controlling setting.
+function ShowHide()
+  local function show(name, on) pcall(C4.SetPropertyAttribs, C4, name, on and 0 or 1) end
+  local sched = Properties["Smart Sleep Schedule"] == "On"
+  show("Smart Sleep Start Time", sched)
+  show("Smart Sleep Nights", sched)
+  show("Last Smart Sleep Schedule", sched)
+  local daytime = Properties["Beep on Commands"] == "Daytime only"
+  show("Daytime Starts", daytime)
+  show("Daytime Ends", daytime)
+end
+
 local function SetSchedProp(name, value)
   C4:UpdateProperty(name, value)   -- UpdateProperty doesn't call OnPropertyChanged
   C4:SetVariable("SLEEP_SCHEDULE", SchedOn() and "1" or "0")
+  pcall(ShowHide)
 end
 
 function ReceivedFromProxy(idBinding, strCommand, tParams)
@@ -980,6 +996,7 @@ function OnBindingChanged(idBinding, strClass, bIsBound)
 end
 
 function OnPropertyChanged(name)
+  if name == "Smart Sleep Schedule" or name == "Beep on Commands" then pcall(ShowHide) end
   if name == "Debug Mode" then StartDebugTimer(); return end
   if name == "Smart Sleep Schedule" or name == "Smart Sleep Start Time" or name == "Smart Sleep Nights" then
     C4:SetVariable("SLEEP_SCHEDULE", SchedOn() and "1" or "0")
@@ -1082,6 +1099,7 @@ function ExecuteCommand(strCommand, tParams)
   elseif strCommand == "SET_SLEEP_SCHEDULE" then
     C4:UpdateProperty("Smart Sleep Schedule", tParams["State"] == "On" and "On" or "Off")
     C4:SetVariable("SLEEP_SCHEDULE", SchedOn() and "1" or "0")
+    pcall(ShowHide)
     AckExtras()
   elseif strCommand == "SET_FOLLOW_ME" or strCommand == "FOLLOW_ME_ON" or strCommand == "FOLLOW_ME_OFF" then
     -- only on an explicit user command or programming; the driver never changes it itself

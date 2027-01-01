@@ -24,6 +24,10 @@ doc.yaml keys (all optional except summary):
       a map of name -> description (HTML). A '#' in a name stands for a number, so
       "Room # Name" covers Room 1 Name to Room 16 Name in one row.
   labels: {section: {name: shown name}} to show a row under another name (e.g. a prefix added in code).
+  shown_when: {property name or pattern: condition HTML}. For a setting the driver hides
+      while another setting leaves it unused (SetPropertyAttribs). The page adds
+      "Shown only when <condition>." --check fails when driver.lua hides a property by a
+      literal name that has no shown_when entry.
   hub_actions: names of the Driver Hub reports (default: found in driver.lua)
   updates_extra: more about updates, added under the shared Updates text.
   no_updates / no_hub: true when the driver has no updater or Driver Hub add-on.
@@ -97,6 +101,17 @@ class Lookup:
                 return k, v
         return None, None
 
+    def shown_for(self, name):
+        sw = getattr(self, "shown", None) or {}
+        if name in sw:
+            self.shown_used.add(name)
+            return sw[name]
+        for k, v in sw.items():
+            if is_pattern(k) and re.match(key_regex(k), name):
+                self.shown_used.add(k)
+                return v
+        return None
+
     def unused(self, std):
         return [k for k, v in self.table.items() if k not in self.used and k not in (std or {})
                 and v and str(v).strip() != "TODO"]
@@ -164,6 +179,9 @@ def rows(items, look, cols, missing, kind):
         if k is None:
             missing.append(f"{kind}: {name}")
             k, d = name, None
+        cond = look.shown_for(name) if hasattr(look, "shown_for") else None
+        if cond and d is not None and "Shown only when" not in str(d):
+            d = f"{d} <i>Shown only when {cond}.</i>"
         if k not in groups:
             groups[k] = [d, [], cells]
             order.append(k)
@@ -196,6 +214,15 @@ def build(drv_dir, repo):
     L = {k: Lookup(doc.get(k), s, ren.get(k)) for k, s in (("properties", STD_PROPS), ("actions", STD_ACTIONS),
           ("commands", None), ("events", None), ("conditionals", None), ("variables", None),
           ("connections", None))}
+
+    shown = dict(doc.get("shown_when") or {})
+    if has_upd:
+        shown.setdefault("Stable Days", "<b>Automatic Updates</b> is On")
+    L["properties"].shown, L["properties"].shown_used = shown, set()
+    prop_names = [p.findtext("name") for p in root.findall("config/properties/property")]
+    for hidden in sorted(set(re.findall(r"SetPropertyAttribs\s*,?\s*\(?\s*(?:C4\s*,\s*)?[\"']([^\"']+)[\"']", lua))):
+        if hidden in prop_names and not L["properties"].shown_for(hidden):
+            missing.append(f"shown_when: {hidden} (hidden in driver.lua)")
 
     sec = []  # (anchor, heading, html)
 
@@ -316,6 +343,10 @@ def build(drv_dir, repo):
         std = STD_PROPS if k == "properties" else STD_ACTIONS if k == "actions" else None
         for u in lk.unused(std):
             stale.append(f"{k[:-1] if k.endswith('s') else k}: {u}")
+    for k in shown:
+        if not any(n == k or (is_pattern(k) and re.match(key_regex(k), n or "")) for n in prop_names):
+            if k != "Stable Days":
+                stale.append(f"shown_when: {k}")
 
     nav = " &middot; ".join(f'<a href="#{a}">{esc(h)}</a>' for a, h, _ in sec)
     body = "\n\n".join(f'<h2 id="{a}">{esc(h)}</h2>\n{b}' for a, h, b in sec)

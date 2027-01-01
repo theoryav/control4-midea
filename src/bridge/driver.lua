@@ -19,7 +19,7 @@
   Full licence texts: THIRD_PARTY_LICENSES.md in the source repository.
 ]]
 
-DRIVER_VERSION = "2026.12.31.2"
+DRIVER_VERSION = "2027.01.01.1"
 
 require("hub_reporter")   -- Driver Hub add-on (no-op when no hub is installed)
 require("theory_updater")  -- updates from GitHub releases
@@ -2818,6 +2818,7 @@ end
 function OnDriverLateInit()
   C4:UpdateProperty("Driver Version", DRIVER_VERSION)
   StartDebugTimer()
+  pcall(ShowHide)
   local st = Crypto.SelfTest()
   SetProp("Crypto Self-Test", st)
   if st ~= "OK" then log("Crypto self-test failed:", st) end
@@ -2861,7 +2862,19 @@ function OnDriverDestroyed()
   for n = 1, MAX_ZONES do if Zones[n] then Zones[n]:Stop() end end
 end
 
+-- Hide settings the current choices leave unused (shown again as soon as they
+-- matter). Runs at start-up, because Composer shows every property again after
+-- an update or a restart, and after every change of a controlling setting.
+function ShowHide()
+  local function show(name, on) pcall(C4.SetPropertyAttribs, C4, name, on and 0 or 1) end
+  local own = (Properties["Cloud Account"] or "My MSmartHome account") ~= "Built-in shared account"
+  show("Cloud Email", own)
+  show("Cloud Password", own)
+  show("Filter Reminder Time", (Properties["Filter Reminder Day"] or "Off") ~= "Off")
+end
+
 function OnPropertyChanged(name)
+  if name == "Cloud Account" or name == "Filter Reminder Day" then pcall(ShowHide) end
   if name == "Debug Mode" then StartDebugTimer(); return end
   local n = tonumber(name:match("^Zone (%d+): IP Address$") or name:match("^Zone (%d+): Device ID$"))
   if n and Zones[n] and name:find("IP Address", 1, true) and trim(Properties[name]) == Zones[n].ip
