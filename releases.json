@@ -2,6 +2,26 @@
   "family": "midea",
   "releases": [
     {
+      "version": "2027.01.01.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Sleep curve times now correct during daylight saving; Time Zone defaults to the controller time zone.",
+      "files": {
+        "midea_thermostat.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.3/midea_thermostat.c4z",
+          "sha256": "6d54f571990d51471db97be3685de9ce270d7bc91990568affcdb04420744483"
+        },
+        "midea_bridge_agent.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.3/midea_bridge_agent.c4z",
+          "sha256": "2f1d709b7fc74eae957f02aa3c01c8de6516b4a15b767303708d8cd4b6a46b8f"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.2",
       "status": "beta",
       "critical": false,

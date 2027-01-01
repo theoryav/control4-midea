@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Midea Bridge Agent</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.3</p>
 <p>Local control of Midea (MSmartHome / NetHome Plus) heat pump heads. Pair with one <b>Midea Thermostat</b> driver per zone.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#s2">How a zone is found</a> &middot; <a href="#s3">Midea cloud filter life</a> &middot; <a href="#s4">Weekly filter reminder</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
@@ -47,7 +47,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Cloud Region</b></td><td>US / DE / KR</td><td>US</td><td>Region of the Midea cloud. Used with the built-in shared account.</td></tr>
 <tr><td class="n"><b>Cloud Email</b></td><td>Text</td><td></td><td>Email of your own MSmartHome or NetHome Plus account. The agent signs in about 3 seconds after it changes. <i>Shown only when <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account.</i></td></tr>
 <tr><td class="n"><b>Cloud Password</b></td><td>Text</td><td></td><td>Password for that account. Never printed or reported. <i>Shown only when <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account.</i></td></tr>
-<tr><td class="n"><b>Time Zone</b></td><td>Text</td><td>America/New_York</td><td>Your time zone (IANA name, default America/New_York). Sent with Midea cloud filter resets, as the SmartHome app does.</td></tr>
+<tr><td class="n"><b>Time Zone</b></td><td>Text</td><td></td><td>Time zone name (IANA, for example America/Chicago) sent with Midea cloud filter resets, as the SmartHome app does. Leave blank to use the controller's own time zone.</td></tr>
 <tr><td class="n"><b>Cloud Status</b></td><td>Read-only</td><td></td><td>Last login or token result.</td></tr>
 <tr><td class="n"><b>Cloud Devices</b></td><td>Read-only</td><td></td><td>Devices on your Midea account (name, type, ID, online), with the zone each is matched to. Not available with the built-in shared account.</td></tr>
 <tr class="grp"><td colspan="4">Zones (only zones in use plus one empty zone are shown)</td></tr>
@@ -195,6 +195,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.3</td><td>Sleep curve start and end times, and the time zone sent when starting a curve, were an hour off during daylight saving; now correct in any time zone. Time Zone (for cloud filter resets) now defaults to blank, which uses the controller&rsquo;s own time zone; a saved value is kept.</td></tr>
 <tr><td class="n">2027.01.01.2</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>Cloud Email and Cloud Password are hidden while the built-in shared account is chosen, and Filter Reminder Time while Filter Reminder Day is Off; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>

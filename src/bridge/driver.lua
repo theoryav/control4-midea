@@ -19,7 +19,7 @@
   Full licence texts: THIRD_PARTY_LICENSES.md in the source repository.
 ]]
 
-DRIVER_VERSION = "2027.01.01.2"
+DRIVER_VERSION = "2027.01.01.3"
 
 require("hub_reporter")   -- Driver Hub add-on (no-op when no hub is installed)
 require("theory_updater")  -- updates from GitHub releases
@@ -2144,9 +2144,32 @@ function Zone:QueryCloudFilter(cb)
   end)
 end
 
+-- Controller's local offset from UTC in seconds at time t (daylight saving included).
+local function UtcOffset(t)
+  t = t or os.time()
+  local u = os.date("!*t", t)
+  u.isdst = os.date("*t", t).isdst
+  return os.difftime(t, os.time(u))
+end
+
+-- IANA zone name for the controller's own time zone, used when Time Zone is blank.
+local ZONE_BY_STD = { [-3.5] = "America/St_Johns", [-4] = "America/Halifax", [-5] = "America/New_York",
+  [-6] = "America/Chicago", [-7] = "America/Denver", [-8] = "America/Los_Angeles", [-9] = "America/Anchorage",
+  [-10] = "Pacific/Honolulu", [0] = "Europe/London", [1] = "Europe/Paris", [2] = "Europe/Athens", [5.5] = "Asia/Kolkata", [9] = "Asia/Tokyo" }
+local function ControllerZone()
+  local y = os.date("*t").year
+  local jan = UtcOffset(os.time({ year = y, month = 1, day = 15, hour = 12 })) / 3600
+  local jul = UtcOffset(os.time({ year = y, month = 7, day = 15, hour = 12 })) / 3600
+  local std = math.min(jan, jul)
+  if std == -7 and jan == jul then return "America/Phoenix" end
+  if ZONE_BY_STD[std] then return ZONE_BY_STD[std] end
+  if std == math.floor(std) then return string.format("Etc/GMT%+d", -std) end
+  return "UTC"
+end
+
 function Zone:CloudFilterReset(cb)
   local tz = trim(Properties["Time Zone"])
-  if tz == "" then tz = "America/New_York" end
+  if tz == "" then tz = ControllerZone() end
   Cloud.Transmit("/orac-airapp/filter/reset", { applianceId = self.info.id, date = os.date("%Y-%m-%d"), zoneId = tz },
     function(r, err)
       DiagLog("Zone " .. self.n .. ": cloud filter reset " .. (r and "OK" or ("failed: " .. tostring(err))))
@@ -2675,7 +2698,7 @@ local function CurveLocalTime(hhmm)
   local h, m = tostring(hhmm or ""):match("^(%d+):(%d+)")
   if not h then return hhmm end
   local now = os.time()
-  local offset = os.difftime(now, os.time(os.date("!*t", now)))   -- local - UTC, seconds
+  local offset = UtcOffset(now)   -- local - UTC, seconds (daylight saving included)
   local mins = (tonumber(h) * 60 + tonumber(m) + math.floor(offset / 60 + 0.5)) % 1440
   return string.format("%02d:%02d", math.floor(mins / 60), mins % 60)
 end
@@ -2721,7 +2744,7 @@ function Zone:SetCurve(on, cb)
     if on then
       url = "/orac-airapp/sleep/curve/run"
       local now = os.time()
-      local offset = os.difftime(now, os.time(os.date("!*t", now))) / 3600   -- local - UTC, hours
+      local offset = UtcOffset(now) / 3600   -- local - UTC, hours (daylight saving included)
       base.time = os.date("!%Y-%m-%d %H:%M:%S", now)
       base.timezone = math.floor(offset + 0.5)
     end

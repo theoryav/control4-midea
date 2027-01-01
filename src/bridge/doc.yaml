@@ -29,7 +29,7 @@ properties:
   Cloud Region: Region of the Midea cloud. Used with the built-in shared account.
   Cloud Email: Email of your own MSmartHome or NetHome Plus account. The agent signs in about 3 seconds after it changes.
   Cloud Password: Password for that account. Never printed or reported.
-  Time Zone: Your time zone (IANA name, default America/New_York). Sent with Midea cloud filter resets, as the SmartHome app does.
+  Time Zone: Time zone name (IANA, for example America/Chicago) sent with Midea cloud filter resets, as the SmartHome app does. Leave blank to use the controller's own time zone.
   Cloud Status: Last login or token result.
   Cloud Devices: Devices on your Midea account (name, type, ID, online), with the zone each is matched to. Not available with the built-in shared account.
   Linked Thermostats: Zones that currently have a thermostat attached.
@@ -72,6 +72,7 @@ troubleshooting: |
 technical: |
   <p>Discovery: UDP 6445/20086. Control: TCP 6444. V3 framing: 0x8370 packets, AES-256-CBC with a session key from the token handshake, renewed every 11 h. Inner packets: 0x5A5A, AES-128-ECB with an MD5 signature. AC frames 0xAA, query 0x41, set 0x40, state 0xC0. Protocol ported from msmart-ng (MIT).</p>
 history:
+- '2027.01.01.3: Sleep curve start and end times, and the time zone sent when starting a curve, were an hour off during daylight saving; now correct in any time zone. Time Zone (for cloud filter resets) now defaults to blank, which uses the controller&rsquo;s own time zone; a saved value is kept.'
 - '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Cloud Email and Cloud Password are hidden while the built-in shared account is chosen, and Filter Reminder Time while Filter Reminder Day is Off; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
