@@ -179,20 +179,20 @@ def rows(items, look, cols, missing, kind):
         if k is None:
             missing.append(f"{kind}: {name}")
             k, d = name, None
-        cond = look.shown_for(name) if hasattr(look, "shown_for") else None
-        if cond and d is not None and "Shown only when" not in str(d):
-            d = f"{d} <i>Shown only when {cond}.</i>"
         if k not in groups:
-            groups[k] = [d, [], cells]
+            cond = look.shown_for(name) if hasattr(look, "shown_for") else None
+            groups[k] = [d, [], cells, cond]
             order.append(k)
         groups[k][1].append(name)
     out = []
     for k in order:
-        d, names, cells = groups[k]
+        d, names, cells, cond = groups[k]
         label = esc(look.rename[k]) if k in look.rename else merge_label(k, names)
         if d is not None and re.search(r"\{.+?\}", k):
             vals = [re.match(key_regex(k), n).group(1) for n in names]
             d = f"{d} One for each: {esc(', '.join(vals))}."
+        if cond and d is not None and "Shown only when" not in str(d):
+            d = f"{d} <i>Shown only when {cond}.</i>"
         out.append("<tr><td class=\"n\"><b>" + label + "</b></td>" + "".join(f"<td>{c}</td>" for c in cells)
                    + f"<td>{d if d is not None else '<i>Not documented.</i>'}</td></tr>")
     return out
