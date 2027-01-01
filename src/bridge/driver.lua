@@ -787,7 +787,7 @@ end
 -- =============================================================================
 -- Midea cloud filter service (what the SmartHome app's filter screen uses):
 -- /v1/app2base/data/transmit with param.serviceUrl and an AES-128-CBC
--- encrypted payload (method from the open-source ashevchuk/midea-ac project).
+-- encrypted payload.
 -- MSmartHome account only.
 -- =============================================================================
 local function find_key(t, key, depth)
