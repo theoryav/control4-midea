@@ -2,6 +2,26 @@
   "family": "midea",
   "releases": [
     {
+      "version": "2027.01.01.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Documentation only: new Ideas and examples section in every driver. No code changes.",
+      "files": {
+        "midea_thermostat.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.2/midea_thermostat.c4z",
+          "sha256": "64e52a6ee1bc1ab9f6aec2cfc15bdc0c0d52ed5c411712cbaf311dc3ecfde5ee"
+        },
+        "midea_bridge_agent.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-midea/main/c4z/2027.01.01.2/midea_bridge_agent.c4z",
+          "sha256": "aab20075cda0af0491071df4f17c8d975083064b78abb27be6c7dafec67f7a32"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.1",
       "status": "beta",
       "critical": false,

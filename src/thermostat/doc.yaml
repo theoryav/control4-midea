@@ -137,6 +137,7 @@ connections_note: |
 troubleshooting: |
   <p>If Status says "Pick a unit in the Midea Unit property" or "Midea Bridge Agent not found", fix that first. Any other message comes from the bridge; see the Zone Status on the Midea Bridge Agent. For proxy issues, turn on Debug Mode and check <i>Last Proxy Command</i>.</p>
 history:
+- '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Smart Sleep Start Time, Smart Sleep Nights and Last Smart Sleep Schedule are hidden while Smart Sleep Schedule is Off, and Daytime Starts and Ends unless Beep on Commands is Daytime only; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.'
 - '2026.12.31.3: Sensor readings for other drivers: room and outdoor temperature in Celsius and Fahrenheit, humidity (units with a sensor), and whether the readings are current. Stale or missing readings are empty. Needs no agent update.'
 - '2026.12.31.2: The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit''s own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
@@ -174,3 +175,22 @@ shown_when:
   Daytime Ends: <b>Beep on Commands</b> is Daytime only
   Room Temperature Source: the unit reports a return air (T1) reading
   Return Air Temperature (T1): the unit reports a return air (T1) reading
+ideas:
+- title: Share the outdoor temperature with other drivers
+  why: A heat pump's outdoor unit measures the real outdoor temperature, which other automation can use, for example to choose a cold or warm season for a bathroom exhaust fan.
+  how: Other drivers can read <b>OUTDOOR_TEMP_C</b> or <b>OUTDOOR_TEMP_F</b>, plus <b>HUMIDITY</b> on units with a humidity sensor. They are blank when the reading is missing or stale, and <b>SENSORS_VALID</b> says whether they can be trusted.
+- title: A sleep temperature curve on set nights
+  why: Many people sleep better when the room cools or warms slowly through the night instead of holding one temperature.
+  how: Set <b>Smart Sleep Schedule</b> On with <b>Smart Sleep Start Time</b> and <b>Smart Sleep Nights</b>. A bedside keypad can toggle it through the <b>Smart Sleep Button</b> connection.
+- title: Know when a sleep curve could not start
+  why: The curve only runs in Heat or Cool with the unit on. If it didn't start, it is better to know before bed than to wake up uncomfortable.
+  how: Send a notification on <b>Smart Sleep Skipped</b>. The driver never changes the mode itself.
+- title: Filter reminders
+  why: A clogged filter cuts airflow and efficiency long before anyone notices.
+  how: Announce on <b>Filter Alert</b>, and reset the count with the <b>RESET_FILTER</b> command. <b>Filter Reminder Source</b> chooses the cloud's count or the driver's own runtime count.
+- title: Hear about unit errors
+  why: A unit that stops heating in cold weather needs attention soon.
+  how: Send a push notification on <b>Unit Error</b> or <b>Zone Offline</b>.
+- title: Save energy when away
+  why: Nobody needs full comfort in an empty house.
+  how: In a leaving scene, run <b>SET_ECO</b>, or <b>TURN_OFF</b> for rooms that aren't needed.

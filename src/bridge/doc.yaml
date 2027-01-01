@@ -72,6 +72,7 @@ troubleshooting: |
 technical: |
   <p>Discovery: UDP 6445/20086. Control: TCP 6444. V3 framing: 0x8370 packets, AES-256-CBC with a session key from the token handshake, renewed every 11 h. Inner packets: 0x5A5A, AES-128-ECB with an MD5 signature. AC frames 0xAA, query 0x41, set 0x40, state 0xC0. Protocol ported from msmart-ng (MIT).</p>
 history:
+- '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Cloud Email and Cloud Password are hidden while the built-in shared account is chosen, and Filter Reminder Time while Filter Reminder Day is Off; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Own Composer icons.'
@@ -117,3 +118,10 @@ shown_when:
   Cloud Email: <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account
   Cloud Password: <b>Cloud Account</b> is your own MSmartHome or NetHome Plus account
   Filter Reminder Time: <b>Filter Reminder Day</b> is not Off
+ideas:
+- title: One weekly filter reminder for all units
+  why: With several indoor units, one summary is easier than a reminder from each.
+  how: Announce on <b>Filter Reminder</b> with <b>FILTER_REMINDER_TEXT</b> in the text; <b>FILTERS_DUE_COUNT</b> says how many are due.
+- title: Hear when a unit drops off the network
+  why: A unit that can't be reached can't be controlled or read.
+  how: Send a push notification on <b>Zone Offline</b>.

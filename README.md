@@ -8,8 +8,8 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2027.01.01.1 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
-| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2027.01.01.1 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
+| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2027.01.01.2 | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
+| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2027.01.01.2 | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
 
 ## Features
 

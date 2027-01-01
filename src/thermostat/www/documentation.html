@@ -10,9 +10,9 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Midea Thermostat</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
 <p>One instance per Midea indoor head. Requires the <b>Midea Bridge Agent</b>.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#s2">Sensor readings for other drivers</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#s2">Sensor readings for other drivers</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol><li>Add the driver to the room the head serves.</li>
@@ -175,6 +175,27 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>ROOM_TEMP_SOURCE</b></td><td>Where the room temperature comes from (the indoor unit, its return-air sensor, or possibly the wall controller when Follow Me is on).</td></tr>
 </table>
 
+<h2 id="ideas">Ideas and examples</h2>
+<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>
+<h3>Share the outdoor temperature with other drivers</h3>
+<p>A heat pump's outdoor unit measures the real outdoor temperature, which other automation can use, for example to choose a cold or warm season for a bathroom exhaust fan.</p>
+<p><b>How:</b> Other drivers can read <b>OUTDOOR_TEMP_C</b> or <b>OUTDOOR_TEMP_F</b>, plus <b>HUMIDITY</b> on units with a humidity sensor. They are blank when the reading is missing or stale, and <b>SENSORS_VALID</b> says whether they can be trusted.</p>
+<h3>A sleep temperature curve on set nights</h3>
+<p>Many people sleep better when the room cools or warms slowly through the night instead of holding one temperature.</p>
+<p><b>How:</b> Set <b>Smart Sleep Schedule</b> On with <b>Smart Sleep Start Time</b> and <b>Smart Sleep Nights</b>. A bedside keypad can toggle it through the <b>Smart Sleep Button</b> connection.</p>
+<h3>Know when a sleep curve could not start</h3>
+<p>The curve only runs in Heat or Cool with the unit on. If it didn't start, it is better to know before bed than to wake up uncomfortable.</p>
+<p><b>How:</b> Send a notification on <b>Smart Sleep Skipped</b>. The driver never changes the mode itself.</p>
+<h3>Filter reminders</h3>
+<p>A clogged filter cuts airflow and efficiency long before anyone notices.</p>
+<p><b>How:</b> Announce on <b>Filter Alert</b>, and reset the count with the <b>RESET_FILTER</b> command. <b>Filter Reminder Source</b> chooses the cloud's count or the driver's own runtime count.</p>
+<h3>Hear about unit errors</h3>
+<p>A unit that stops heating in cold weather needs attention soon.</p>
+<p><b>How:</b> Send a push notification on <b>Unit Error</b> or <b>Zone Offline</b>.</p>
+<h3>Save energy when away</h3>
+<p>Nobody needs full comfort in an empty house.</p>
+<p><b>How:</b> In a leaving scene, run <b>SET_ECO</b>, or <b>TURN_OFF</b> for rooms that aren't needed.</p>
+
 <h2 id="connections">Connections</h2>
 <table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
 <tr><td class="n">5001</td><td><b>Thermostat</b></td><td>Proxy (THERMOSTAT)</td><td>The thermostat interface on Navigators and in programming.</td></tr>
@@ -194,6 +215,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.2</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>Smart Sleep Start Time, Smart Sleep Nights and Last Smart Sleep Schedule are hidden while Smart Sleep Schedule is Off, and Daytime Starts and Ends unless Beep on Commands is Daytime only; they come back at once when they matter. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.</td></tr>
 <tr><td class="n">2026.12.31.3</td><td>Sensor readings for other drivers: room and outdoor temperature in Celsius and Fahrenheit, humidity (units with a sensor), and whether the readings are current. Stale or missing readings are empty. Needs no agent update.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>The SET_SLEEP command text in Composer now says sleep mode (it always switched the unit's own sleep mode). Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>

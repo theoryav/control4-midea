@@ -19,7 +19,7 @@
   Full licence texts: THIRD_PARTY_LICENSES.md in the source repository.
 ]]
 
-DRIVER_VERSION = "2027.01.01.1"
+DRIVER_VERSION = "2027.01.01.2"
 
 require("hub_reporter")   -- Driver Hub add-on (no-op when no hub is installed)
 require("theory_updater")  -- updates from GitHub releases
