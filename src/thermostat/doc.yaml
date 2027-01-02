@@ -137,6 +137,7 @@ connections_note: |
 troubleshooting: |
   <p>If Status says "Pick a unit in the Midea Unit property" or "Midea Bridge Agent not found", fix that first. Any other message comes from the bridge; see the Zone Status on the Midea Bridge Agent. For proxy issues, turn on Debug Mode and check <i>Last Proxy Command</i>.</p>
 history:
+- '2027.01.01.4: Adds the MIT licence notice (Steven Stogrin and THEORY) to the code, driver.xml and Documentation tab. No other changes.'
 - '2027.01.01.3: No changes; released with the bridge.'
 - '2027.01.01.3: No changes; released with the bridge.'
 - '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'

@@ -8,8 +8,8 @@ Control Midea ductless heat pumps and mini-splits from Control4 over the local n
 
 | Driver | File | Type | Version | Status | What it does |
 |---|---|---|---|---|---|
-| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2027.01.01.3 | beta | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
-| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2027.01.01.3 | beta | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
+| Midea Bridge Agent | `midea_bridge_agent.c4z` | Agent | 2027.01.01.4 | beta | Finds the units on the network, gets their keys from the Midea cloud, keeps an encrypted local session to each one (up to 16), polls and sends commands. |
+| Midea Thermostat | `midea_thermostat.c4z` | thermostatV2 | 2027.01.01.4 | beta | One per indoor unit: mode, setpoint, fan, holds, outdoor temperature, filter status, Follow Me and Smart Sleep in Navigator. |
 
 Status is the release status the updater sees in `releases.json` (beta, release candidate or stable). `python3 tools/readme_status.py` checks this table against it, and `--fix` updates it.
 
